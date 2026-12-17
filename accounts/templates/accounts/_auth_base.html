@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="no-js">
+<head>
+  {% include "main/includes/head.html" %}
+  <title>{% block title %}{% endblock %} · مفقود TRACE</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+  <div class="auth">
+    <div class="auth__visual" aria-hidden="true">
+      <img src="{% block visual %}{% asset 'main/images/hero/recovery-scene.webp' %}{% endblock %}" alt="">
+      <div class="auth__quote">
+        {% include "main/includes/logo_mark.html" %}
+        <h2 class="mt-3">{% block quote %}لأن كل شيء مفقود، يعني شيئاً لشخص ما.{% endblock %}</h2>
+        <p>{% block quote_sub %}منصة مفقود تربط بلاغ الفقد ببلاغ العثور وتوثق التسليم بأمان.{% endblock %}</p>
+      </div>
+    </div>
+    <div class="auth__panel">
+      <div class="auth__top">{% include "main/includes/logo.html" %}{% include "main/includes/theme_toggle.html" %}</div>
+      <main id="main" class="auth__form" tabindex="-1">{% block content %}{% endblock %}</main>
+      <p class="text-xs muted text-center"><a class="link" href="{% url 'main:privacy' %}">الخصوصية</a> · <a class="link" href="{% url 'main:terms' %}">الشروط</a></p>
+    </div>
+  </div>
+  {% include "main/includes/messages.html" %}
+  {% include "main/includes/scripts.html" %}
+</body>
+</html>

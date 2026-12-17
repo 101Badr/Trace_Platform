@@ -1,0 +1,33 @@
+/* ==========================================================================
+   accounts — styles used only by the accounts app's pages:
+   member/team dashboards (welcome, quick actions, rates, rankings) and onboarding.
+   Shared layout pieces (.dash-grid, .chart-box) stay in main/css/pages.css.
+   ========================================================================== */
+
+/* ---------- Dashboard ---------- */
+.welcome { position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--space-5); padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-xl); overflow: hidden; background: linear-gradient(120deg, var(--surface) 40%, var(--surface-2));
+  border: 1px solid var(--border); margin-bottom: var(--space-5); }
+.welcome h1 { font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.8rem); }
+.welcome p { color: var(--muted); margin-top: 4px; }
+.welcome__art { position: absolute; inset-inline-end: 0; top: 0; bottom: 0; width: 320px; opacity: 0.9; pointer-events: none; }
+.welcome__actions { position: relative; z-index: 1; display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.quick__item { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface);
+  border: 1px solid var(--border); transition: all var(--dur) var(--ease-out); font-weight: 600; color: var(--text-strong); }
+.quick__item:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.quick__item span { font-size: var(--text-xs); color: var(--muted); font-weight: 500; }
+.rate { display: flex; align-items: center; gap: var(--space-5); }
+.rate__list { display: grid; gap: var(--space-3); font-size: var(--text-sm); flex: 1; }
+.rate__list div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.rank { display: grid; gap: var(--space-3); }
+.rank__row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); font-size: var(--text-sm); }
+.rank__row .meter { grid-column: 2 / 3; }
+
+/* Onboarding */
+.onboard-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.onboard-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-xl); background: var(--surface);
+  border: 1px solid var(--border); transition: all var(--dur) var(--ease-out); }
+.onboard-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md); transform: translateY(-3px); }
+.onboard-card h2 { font-size: var(--text-xl); }
+.onboard-card p { color: var(--muted); }

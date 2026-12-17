@@ -1,0 +1,24 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block content %}
+<p class="eyebrow">مرحباً بعودتك</p>
+<h1 class="mt-2">تسجيل الدخول</h1>
+<p class="muted mt-2">ادخل إلى مساحة عمل مؤسستك لمتابعة البلاغات والمطابقات.</p>
+<form method="post" class="mt-4" data-loading novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "main/components/form_errors.html" %}
+  {% include "main/components/field.html" with field=form.username %}
+  <div class="field{% if form.password.errors %} has-error{% endif %}">
+    <label class="field__label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+    <div class="input-group">
+      {{ form.password }}
+      <button type="button" class="input-group__btn" data-password-toggle="{{ form.password.id_for_label }}" aria-label="إظهار كلمة المرور" aria-pressed="false"><i data-lucide="eye"></i></button>
+    </div>
+    {% for error in form.password.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+  </div>
+  <button type="submit" class="btn btn--primary btn--lg btn--block mt-4">تسجيل الدخول <i data-lucide="arrow-left"></i></button>
+</form>
+<p class="text-center mt-4 text-sm">ليس لديك حساب؟ <a class="link" href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">إنشاء حساب جديد</a></p>
+<div class="alert alert--info mt-4"><i data-lucide="info"></i><p>نسيت كلمة المرور؟ تواصل مع مدير مؤسستك أو مدير المنصة لإعادة تعيينها (استعادة كلمة المرور بالبريد غير مفعلة في هذه النسخة).</p></div>
+{% endblock %}

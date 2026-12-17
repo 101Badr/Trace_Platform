@@ -1,0 +1,29 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}إنشاء حساب{% endblock %}
+{% block quote %}ابدأ في أقل من دقيقة.{% endblock %}
+{% block quote_sub %}بعد التسجيل: أنشئ مؤسستك، أو انضم إلى مؤسسة برمزها، أو اقبل دعوة من مديرك.{% endblock %}
+{% block content %}
+<p class="eyebrow">حساب جديد</p>
+<h1 class="mt-2">أنشئ حسابك</h1>
+<p class="muted mt-2">حساب واحد يكفيك لعدة مؤسسات. الأدوار تُمنح من المؤسسة وليس من التسجيل.</p>
+<form method="post" class="mt-4" data-loading novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "main/components/form_errors.html" %}
+  <div class="grid-2" style="gap:var(--space-3)">
+    {% include "main/components/field.html" with field=form.first_name %}
+    {% include "main/components/field.html" with field=form.last_name %}
+  </div>
+  <div class="mt-3">{% include "main/components/field.html" with field=form.username %}</div>
+  {% include "main/components/field.html" with field=form.email %}
+  <div class="field{% if form.password1.errors %} has-error{% endif %}">
+    <label class="field__label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}<span class="req">*</span></label>
+    <div class="input-group">{{ form.password1 }}<button type="button" class="input-group__btn" data-password-toggle="{{ form.password1.id_for_label }}" aria-label="إظهار كلمة المرور" aria-pressed="false"><i data-lucide="eye"></i></button></div>
+    <p class="field__help">{{ form.password1.help_text }}</p>
+    {% for error in form.password1.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+  </div>
+  {% include "main/components/field.html" with field=form.password2 %}
+  <button type="submit" class="btn btn--primary btn--lg btn--block mt-4">إنشاء الحساب <i data-lucide="arrow-left"></i></button>
+</form>
+<p class="text-center mt-4 text-sm">لديك حساب؟ <a class="link" href="{% url 'accounts:login' %}">تسجيل الدخول</a></p>
+{% endblock %}
