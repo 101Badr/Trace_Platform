@@ -1,0 +1,114 @@
+/* ==========================================================================
+   Themes — Light (default) and Dark. Applied on <html data-theme="…"> by
+   an inline script in <head> before first paint (no flash).
+   ========================================================================== */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F7F7;
+  --bg-gradient: radial-gradient(1200px 600px at 85% -10%, #E3F1EF 0%, transparent 60%), #F4F7F7;
+  --surface: #FFFFFF;
+  --surface-2: #EAF2F1;
+  --surface-3: #FFFFFF;
+  --sidebar: #FFFFFF;
+  --primary: #075C55;
+  --primary-deep: #073D3B;
+  --primary-hover: #064E48;
+  --accent: #19C5A5;
+  --accent-text: #08776A;          /* accent used for text: 4.9:1 on white */
+  --accent-soft: rgba(25, 197, 165, 0.12);
+  --primary-soft: rgba(7, 92, 85, 0.08);
+  --text: #14282C;
+  --text-strong: #0B1C1F;
+  --muted: #60777C;
+  --muted-2: #8A9EA2;
+  --border: #DCE6E5;
+  --border-strong: #C6D5D3;
+  --headline-accent: #075C55;
+
+  --btn-primary-bg: #075C55;
+  --btn-primary-hover: #064E48;
+  --btn-primary-text: #FFFFFF;
+  --btn-secondary-bg: #FFFFFF;
+  --btn-secondary-text: #14282C;
+
+  --success: #22C58B;
+  --success-text: #0E7A54;
+  --warning: #F2B84B;
+  --warning-text: #8A5A05;
+  --danger: #EF6464;
+  --danger-text: #B42828;
+  --info: #5D9CEC;
+  --info-text: #255EA8;
+
+  --shadow-xs: 0 1px 2px rgba(11, 28, 31, 0.05);
+  --shadow-sm: 0 2px 8px rgba(11, 28, 31, 0.05), 0 1px 2px rgba(11, 28, 31, 0.04);
+  --shadow-md: 0 12px 32px -12px rgba(7, 61, 59, 0.16), 0 2px 6px rgba(11, 28, 31, 0.04);
+  --shadow-lg: 0 30px 70px -30px rgba(7, 61, 59, 0.28);
+  --focus-ring: 0 0 0 3px rgba(25, 197, 165, 0.45);
+
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --overlay: rgba(7, 19, 23, 0.55);
+  --hero-veil: linear-gradient(90deg, rgba(244, 247, 247, 0) 0%, rgba(244, 247, 247, 0.65) 55%, #F4F7F7 78%);
+  --hero-veil-stacked: linear-gradient(180deg, rgba(244, 247, 247, 0.94) 0%, rgba(244, 247, 247, 0.9) 55%, rgba(244, 247, 247, 0.55) 100%);
+  --chart-grid: rgba(20, 40, 44, 0.07);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #071317;
+  --bg-gradient: radial-gradient(1100px 600px at 85% -10%, rgba(8, 126, 114, 0.18) 0%, transparent 60%), #071317;
+  --surface: #10252C;
+  --surface-2: #0C1E24;
+  --surface-3: #173139;
+  --sidebar: #0A1D23;
+  --primary: #087E72;
+  --primary-deep: #06463F;
+  --primary-hover: #0A9586;
+  --accent: #42E8C1;
+  --accent-text: #42E8C1;
+  --accent-soft: rgba(66, 232, 193, 0.12);
+  --primary-soft: rgba(66, 232, 193, 0.08);
+  --text: #F0F7F6;
+  --text-strong: #FFFFFF;
+  --muted: #9BB1B5;
+  --muted-2: #7690A0;
+  --border: #28434A;
+  --border-strong: #345760;
+  --headline-accent: #42E8C1;
+
+  --btn-primary-bg: #42E8C1;
+  --btn-primary-hover: #6BF0D1;
+  --btn-primary-text: #04241F;
+  --btn-secondary-bg: transparent;
+  --btn-secondary-text: #F0F7F6;
+
+  --success: #22C58B;
+  --success-text: #5BE0AE;
+  --warning: #F2B84B;
+  --warning-text: #F7CD7A;
+  --danger: #EF6464;
+  --danger-text: #FF8E8E;
+  --info: #5D9CEC;
+  --info-text: #93BEF5;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 34px 80px -30px rgba(0, 0, 0, 0.75);
+  --focus-ring: 0 0 0 3px rgba(66, 232, 193, 0.45);
+
+  --glass: rgba(16, 37, 44, 0.72);
+  --glass-border: rgba(66, 232, 193, 0.16);
+  --overlay: rgba(2, 8, 10, 0.7);
+  --hero-veil: linear-gradient(90deg, rgba(7, 19, 23, 0) 0%, rgba(7, 19, 23, 0.6) 50%, #071317 78%);
+  --hero-veil-stacked: linear-gradient(180deg, rgba(7, 19, 23, 0.94) 0%, rgba(7, 19, 23, 0.88) 55%, rgba(7, 19, 23, 0.55) 100%);
+  --chart-grid: rgba(240, 247, 246, 0.07);
+}
+
+/* Smooth theme switch (disabled for reduced motion) */
+html.theme-ready body,
+html.theme-ready .surface-transition {
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
