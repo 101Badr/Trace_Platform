@@ -1,0 +1,108 @@
+{% extends "main/base.html" %}
+{% block title %}{{ report.title }} · {{ report.reference_number }}{% endblock %}
+{% block content %}
+<nav aria-label="مسار التنقل"><ol class="breadcrumbs">
+  <li><a href="{% url 'reports:list' %}">البلاغات</a></li>
+  <li><span aria-current="page">{{ report.reference_number }}</span></li>
+</ol></nav>
+
+<div class="page-head">
+  <div>
+    <div class="cluster mb-2" style="gap:8px">
+      <span class="badge badge--{% if report.is_lost %}lost{% else %}found{% endif %}">{{ report.get_report_type_display }}</span>
+      {% status_badge report %}
+      {% if report.is_demo %}<span class="badge badge--demo">بيانات تجريبية</span>{% endif %}
+    </div>
+    <h1>{{ report.title }}</h1>
+    <p class="cluster" style="gap:8px"><span class="ref num">{{ report.reference_number }}</span>
+      <button type="button" class="btn btn--ghost btn--icon btn--sm" data-copy="{{ report.reference_number }}" aria-label="نسخ الرقم المرجعي"><i data-lucide="copy" class="icon-sm"></i></button>
+      <span class="muted text-sm">· أُنشئ <time datetime="{{ report.created_at|date:'c' }}">{{ report.created_at|timesince }}</time></span></p>
+  </div>
+  <div class="cluster">
+    {% if can_edit %}<a class="btn btn--secondary" href="{% url 'reports:update' report.pk %}"><i data-lucide="pencil" class="icon-sm"></i> تعديل</a>{% endif %}
+    {% if is_team and not report.is_lost and perms.reports.view_inventory %}<a class="btn btn--secondary" href="{% url 'reports:qr' report.pk %}"><i data-lucide="qr-code" class="icon-sm"></i> ملصق QR</a>{% endif %}
+    {% if can_delete %}<a class="btn btn--danger-soft" href="{% url 'reports:delete' report.pk %}"><i data-lucide="trash-2" class="icon-sm"></i> حذف</a>{% endif %}
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="stack-lg">
+    <section class="card" aria-labelledby="gallery-title">
+      <h2 id="gallery-title" class="sr-only">صور العنصر</h2>
+      {% if images %}
+      <div data-gallery>
+        <div class="gallery__main"><img data-gallery-main src="{{ images.0.get_absolute_url }}" alt="صورة {{ report.title }}"></div>
+        {% if images|length > 1 %}
+        <div class="gallery__thumbs" role="list">
+          {% for img in images %}<button type="button" role="listitem" class="gallery__thumb{% if forloop.first %} is-active{% endif %}" data-gallery-thumb="{{ img.get_absolute_url }}" aria-label="عرض الصورة {{ forloop.counter }}"><img src="{{ img.get_absolute_url }}" alt="" loading="lazy"></button>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="gallery__main"><div class="placeholder-media"><i data-lucide="{{ report.category.icon|default:'package' }}"></i><span class="text-sm muted">لا توجد صور مرفقة</span></div></div>
+      {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="details-title">
+      <div class="card__head"><h2 id="details-title" class="card__title">تفاصيل البلاغ</h2></div>
+      <dl class="kv">
+        <dt>الفئة</dt><dd><span class="cluster" style="gap:6px"><i data-lucide="{{ report.category.icon|default:'tag' }}" class="icon-sm"></i>{{ report.category.name }}</span></dd>
+        <dt>اللون</dt><dd>{% if report.color %}<span class="cluster" style="gap:6px"><span class="swatch" style="background:{{ color_swatches|get_item:report.color }}"></span>{{ report.get_color_display }}</span>{% else %}<span class="muted">غير محدد</span>{% endif %}</dd>
+        <dt>العلامة التجارية</dt><dd>{{ report.brand|default:"—" }}</dd>
+        <dt>الموقع</dt><dd>{{ report.location|default:"—" }}{% if report.location_details %} · <span class="muted">{{ report.location_details }}</span>{% endif %}</dd>
+        <dt>{% if report.is_lost %}تاريخ الفقد{% else %}تاريخ العثور{% endif %}</dt><dd><time datetime="{{ report.event_datetime|date:'c' }}">{{ report.event_datetime|date:"l j F Y، H:i" }}</time></dd>
+        <dt>الوصف</dt><dd style="white-space:pre-line">{{ report.description }}</dd>
+        {% if report.distinguishing_marks %}<dt>علامات مميزة</dt><dd>{{ report.distinguishing_marks }}</dd>{% endif %}
+        {% if is_team %}<dt>المُبلّغ</dt><dd>{{ report.reporter|display_name }}</dd>{% endif %}
+        {% if not report.is_lost and is_team %}
+          <dt>مكان التخزين</dt><dd>{{ report.storage_location|default:"لم يُحدد" }}</dd>
+          <dt>مدة التخزين</dt><dd>{% if report.days_in_storage is not None %}<span class="num">{{ report.days_in_storage }}</span> يوم{% else %}—{% endif %}</dd>
+        {% endif %}
+      </dl>
+      {% if report.private_details %}
+        {% if can_view_private %}
+        <div class="secret mt-4"><p class="secret__head"><i data-lucide="lock-keyhole" class="icon-sm"></i> تفاصيل سرية للتحقق (لا تظهر للعامة)</p>
+          <p class="text-sm mt-2" style="white-space:pre-line">{{ report.private_details }}</p></div>
+        {% else %}
+        <div class="secret mt-4"><p class="secret__head"><i data-lucide="eye-off" class="icon-sm"></i> توجد تفاصيل سرية محجوبة تُستخدم للتحقق من الملكية فقط.</p></div>
+        {% endif %}
+      {% endif %}
+    </section>
+
+    {% if matches %}
+    <section aria-labelledby="matches-title">
+      <div class="section-title between mb-3"><h2 id="matches-title" class="text-lg">التطابقات المحتملة <span class="badge badge--muted num">{{ matches|length }}</span></h2>
+        <a class="link text-sm" href="{% url 'matching:list' %}">كل التطابقات</a></div>
+      <div class="stack">{% for match in matches %}{% include "matching/components/match_card.html" with match=match is_team=is_team %}{% endfor %}</div>
+    </section>
+    {% elif perms.matching.view_match %}
+    <section class="card">{% include "main/components/empty_state.html" with title="لا توجد تطابقات بعد" text="يعيد المحرك البحث تلقائياً كلما أُضيف بلاغ مقابل جديد داخل المؤسسة." %}</section>
+    {% endif %}
+  </div>
+
+  <aside class="stack-lg" aria-label="معلومات جانبية">
+    {% if handover %}
+    <section class="card">
+      <div class="card__head"><h2 class="card__title"><i data-lucide="hand-helping" class="icon-sm"></i> تم التسليم</h2></div>
+      <dl class="kv">
+        <dt>المستلم</dt><dd>{{ handover.recipient_name }}</dd>
+        <dt>التاريخ</dt><dd>{{ handover.handover_datetime|date:"j M Y، H:i" }}</dd>
+        <dt>سلّمه</dt><dd>{{ handover.handed_over_by|display_name }}</dd>
+      </dl>
+    </section>
+    {% endif %}
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">مسار البلاغ</h2></div>
+      {% include "main/components/timeline.html" with entries=timeline %}
+    </section>
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">الخصوصية</h2></div>
+      <ul class="stack text-sm" style="gap:10px">
+        <li class="cluster" style="gap:8px;flex-wrap:nowrap"><i data-lucide="shield-check" class="icon-sm"></i>الصور محمية ولا تُعرض إلا للمخولين داخل المؤسسة.</li>
+        <li class="cluster" style="gap:8px;flex-wrap:nowrap"><i data-lucide="lock" class="icon-sm"></i>التفاصيل السرية لا تدخل في المطابقة ولا تظهر للطرف الآخر.</li>
+        <li class="cluster" style="gap:8px;flex-wrap:nowrap"><i data-lucide="user-check" class="icon-sm"></i>لا يتم أي تسليم قبل التحقق من الملكية والهوية.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}
