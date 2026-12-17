@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" role="img" aria-label="مفقود TRACE">
+<g transform="translate(232 4)">
+  <path d="M30 58C24 52 10 40.5 10 26a20 20 0 0 1 40 0c0 3.6-.9 7.1-2.4 10.4M41.6 46.2C36.4 52.3 30 58 30 58" fill="none" stroke="#075C55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="30" cy="26" r="9.5" fill="none" stroke="#19C5A5" stroke-width="4.5"/>
+  <path d="M37 33l15 15" stroke="#19C5A5" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="30" cy="26" r="3" fill="#19C5A5"/>
+</g>
+  <text x="222" y="40" text-anchor="end" font-family="IBM Plex Sans Arabic, Tahoma, sans-serif" font-size="34" font-weight="700" fill="#073D3B">مفقود</text>
+  <text x="222" y="62" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="5" fill="#08776A">TRACE</text>
+</svg>
