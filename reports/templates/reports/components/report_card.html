@@ -1,0 +1,22 @@
+{% with cover=report.cover_image %}
+<article class="report-card">
+  <a href="{{ report.get_absolute_url }}" class="report-card__media" aria-label="عرض البلاغ {{ report.reference_number }}">
+    {% if cover %}<img src="{{ cover.get_absolute_url }}" alt="صورة {{ report.title }}" loading="lazy">
+    {% else %}<div class="placeholder-media"><i data-lucide="{{ report.category.icon|default:'package' }}"></i></div>{% endif %}
+    <span class="report-card__type badge badge--{% if report.is_lost %}lost{% else %}found{% endif %}">{% if report.is_lost %}<i data-lucide="search-x" class="icon-sm"></i>{% else %}<i data-lucide="package-search" class="icon-sm"></i>{% endif %}{{ report.get_report_type_display }}</span>
+    <span class="report-card__status">{% status_badge report %}</span>
+  </a>
+  <div class="report-card__body">
+    <a href="{{ report.get_absolute_url }}" class="report-card__title">{{ report.title }}</a>
+    <div class="report-card__meta">
+      <span><i data-lucide="{{ report.category.icon|default:'tag' }}" class="icon-sm"></i>{{ report.category.name }}</span>
+      {% if report.location %}<span><i data-lucide="map-pin" class="icon-sm"></i>{{ report.location.name }}</span>{% endif %}
+      <span><i data-lucide="calendar" class="icon-sm"></i>{{ report.event_datetime|date:"j M Y" }}</span>
+    </div>
+  </div>
+  <div class="report-card__foot">
+    <span class="ref">{{ report.reference_number }}</span>
+    {% if report.color %}<span class="cluster" style="gap:6px"><span class="swatch" style="background:{{ color_swatches|get_item:report.color }}"></span>{{ report.get_color_display }}</span>{% endif %}
+  </div>
+</article>
+{% endwith %}

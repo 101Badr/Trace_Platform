@@ -1,0 +1,78 @@
+{% extends "main/base.html" %}
+{% block title %}البلاغات{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{% if is_team %}البلاغات{% else %}بلاغاتي{% endif %}</h1>
+    <p>{% if is_team %}كل بلاغات الفقد والعثور في «{{ active_org.name }}».{% else %}البلاغات التي سجلتها أنت فقط.{% endif %}</p></div>
+  {% if nav.add_report %}<a class="btn btn--primary" href="{% url 'reports:create' %}"><i data-lucide="file-plus-2" class="icon-sm"></i> إضافة بلاغ</a>{% endif %}
+</div>
+
+<form method="get" class="card" role="search" aria-label="بحث وتصفية البلاغات">
+  <input type="hidden" name="view" value="{{ view_mode }}">
+  <div class="filters">
+    <div class="field">
+      <label class="field__label" for="{{ form.q.id_for_label }}">بحث</label>
+      <div class="input-icon"><i data-lucide="search" class="icon-sm"></i><input type="search" name="q" id="{{ form.q.id_for_label }}" class="input" value="{{ form.q.value|default:'' }}" placeholder="الرقم المرجعي، اسم العنصر، العلامة…"></div>
+    </div>
+    {% include "main/components/field.html" with field=form.type %}
+    {% include "main/components/field.html" with field=form.category %}
+    {% include "main/components/field.html" with field=form.status %}
+    {% include "main/components/field.html" with field=form.sort %}
+  </div>
+  <div class="filters__more" id="more-filters"{% if not form.color.value and not form.location.value and not form.date_from.value and not form.date_to.value %} hidden{% endif %}>
+    {% include "main/components/field.html" with field=form.color %}
+    {% include "main/components/field.html" with field=form.location %}
+    {% include "main/components/field.html" with field=form.date_from %}
+    {% include "main/components/field.html" with field=form.date_to %}
+  </div>
+  <div class="cluster mt-3">
+    <button type="submit" class="btn btn--primary btn--sm"><i data-lucide="filter" class="icon-sm"></i> تطبيق</button>
+    <button type="button" class="btn btn--ghost btn--sm" data-toggle="#more-filters" aria-controls="more-filters"><i data-lucide="sliders-horizontal" class="icon-sm"></i> فلاتر إضافية</button>
+    {% if active_filters %}<a class="btn btn--ghost btn--sm" href="?view={{ view_mode }}"><i data-lucide="x" class="icon-sm"></i> مسح الفلاتر</a>{% endif %}
+  </div>
+</form>
+
+<div class="toolbar">
+  <p class="muted text-sm" role="status"><strong class="num" style="color:var(--text-strong)">{{ total }}</strong> بلاغ{% if active_filters %} مطابق للبحث{% endif %}</p>
+  <div class="segmented" aria-label="طريقة العرض">
+    <a href="?{% query_transform view='grid' page='' %}" class="{% if view_mode == 'grid' %}is-active{% endif %}" data-view-mode="grid" aria-pressed="{% if view_mode == 'grid' %}true{% else %}false{% endif %}"><i data-lucide="layout-grid" class="icon-sm"></i> بطاقات</a>
+    <a href="?{% query_transform view='table' page='' %}" class="{% if view_mode == 'table' %}is-active{% endif %}" data-view-mode="table" aria-pressed="{% if view_mode == 'table' %}true{% else %}false{% endif %}"><i data-lucide="table-2" class="icon-sm"></i> جدول</a>
+  </div>
+</div>
+
+{% if page.object_list %}
+  {% if view_mode == "table" %}
+  <div class="table-wrap">
+    <table class="table table--stack">
+      <caption class="sr-only">قائمة البلاغات</caption>
+      <thead><tr><th scope="col">العنصر</th><th scope="col">النوع</th><th scope="col">الفئة</th><th scope="col">الموقع</th><th scope="col">التاريخ</th><th scope="col">الحالة</th>{% if is_team %}<th scope="col">المُبلّغ</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for report in page.object_list %}
+        <tr>
+          <td class="cell-main"><a href="{{ report.get_absolute_url }}" class="cell-item">
+            {% with cover=report.cover_image %}{% if cover %}<img class="thumb" src="{{ cover.get_absolute_url }}" alt="" loading="lazy">{% else %}<span class="thumb icon-box"><i data-lucide="{{ report.category.icon }}" class="icon-sm"></i></span>{% endif %}{% endwith %}
+            <span><strong>{{ report.title }}</strong><span class="ref text-xs muted">{{ report.reference_number }}</span></span></a></td>
+          <td data-label="النوع"><span class="badge badge--{% if report.is_lost %}lost{% else %}found{% endif %}">{{ report.get_report_type_display }}</span></td>
+          <td data-label="الفئة">{{ report.category.name }}</td>
+          <td data-label="الموقع">{{ report.location.name|default:"—" }}</td>
+          <td data-label="التاريخ"><time datetime="{{ report.event_datetime|date:'c' }}">{{ report.event_datetime|date:"j M Y، H:i" }}</time></td>
+          <td data-label="الحالة">{% status_badge report %}</td>
+          {% if is_team %}<td data-label="المُبلّغ">{{ report.reporter|display_name }}</td>{% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="grid-auto">{% for report in page.object_list %}{% include "reports/components/report_card.html" %}{% endfor %}</div>
+  {% endif %}
+  {% include "main/components/pagination.html" %}
+{% else %}
+  {% if active_filters %}
+    {% include "main/components/empty_state.html" with title="لا توجد بلاغات مطابقة" text="غيّر كلمات البحث أو امسح الفلاتر لعرض كل البلاغات." %}
+  {% else %}
+    {% url 'reports:create' as create_url %}
+    {% include "main/components/empty_state.html" with title="لا توجد بلاغات بعد" text="سجّل أول بلاغ فقدان أو عثور، وسيعمل محرك المطابقة تلقائياً." action_url=create_url action_label="إضافة بلاغ" action_icon="file-plus-2" %}
+  {% endif %}
+{% endif %}
+{% endblock %}
