@@ -1,0 +1,27 @@
+/* Motion — calm, purposeful, disabled under prefers-reduced-motion (see reset.css) */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes scan { 0% { top: 10%; } 50% { top: 86%; } 100% { top: 10%; } }
+@keyframes tag-in { to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(10px); } }
+@keyframes step-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(66, 232, 193, 0.45); } 100% { box-shadow: 0 0 0 16px rgba(66, 232, 193, 0); } }
+@keyframes dash-flow { to { stroke-dashoffset: -24; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* Reveal on scroll — content is visible by default; JS opts in by adding .reveal-ready */
+.reveal-ready .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out); }
+.reveal-ready .reveal.is-visible { opacity: 1; transform: none; }
+.reveal-ready .reveal[data-delay="1"] { transition-delay: 80ms; }
+.reveal-ready .reveal[data-delay="2"] { transition-delay: 160ms; }
+.reveal-ready .reveal[data-delay="3"] { transition-delay: 240ms; }
+
+.pulse { animation: pulse-ring 2.2s var(--ease-out) infinite; }
+.flow-line { stroke-dasharray: 6 6; animation: dash-flow 1.4s linear infinite; }
+.float { animation: float 6s var(--ease-in-out) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scan__line, .pulse, .flow-line, .float { animation: none !important; }
+  .scan__tag { opacity: 1 !important; transform: none !important; }
+  .reveal-ready .reveal { opacity: 1 !important; transform: none !important; }
+}
