@@ -1,0 +1,4 @@
+<nav aria-label="مسار التنقل"><ol class="breadcrumbs">
+  <li><a href="{% url 'accounts:dashboard' %}">الرئيسية</a></li>
+  {% for label, url in crumbs %}<li>{% if url %}<a href="{{ url }}">{{ label }}</a>{% else %}<span aria-current="page">{{ label }}</span>{% endif %}</li>{% endfor %}
+</ol></nav>

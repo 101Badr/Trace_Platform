@@ -1,0 +1,15 @@
+{% if entries %}
+<ol class="timeline">
+  {% for entry in entries %}
+  <li class="timeline__item">
+    <span class="timeline__icon"><i data-lucide="{{ entry.icon }}"></i></span>
+    <div class="timeline__body">
+      <p class="timeline__title">{{ entry.description }}</p>
+      <p class="timeline__meta">{{ entry.get_action_display }} · {{ entry.user|display_name:"النظام" }} · <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|timesince }}</time></p>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="muted text-sm">{{ empty_text|default:"لا يوجد نشاط مسجل بعد." }}</p>
+{% endif %}

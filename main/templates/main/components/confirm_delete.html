@@ -1,0 +1,17 @@
+{% extends "main/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container-narrow" style="max-width:560px">
+  <div class="card" style="padding:var(--space-6)">
+    <div class="modal__icon"><i data-lucide="trash-2"></i></div>
+    <h1 class="text-lg" style="font-size:var(--text-xl)">{{ title }}</h1>
+    <p class="mt-2">هل تريد بالتأكيد تنفيذ هذا الإجراء على <strong>{{ object_label }}</strong>؟</p>
+    {% if warning %}<div class="alert alert--warning mt-3"><i data-lucide="alert-triangle"></i><p>{{ warning }}</p></div>{% endif %}
+    <form method="post" class="form-actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--danger"><i data-lucide="trash-2" class="icon-sm"></i> {{ confirm_label|default:"تأكيد الحذف" }}</button>
+      <a class="btn btn--secondary" href="{{ back_url }}">إلغاء</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

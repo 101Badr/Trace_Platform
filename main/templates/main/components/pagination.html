@@ -1,0 +1,17 @@
+{% if page.has_other_pages %}
+<nav class="pagination" aria-label="التنقل بين الصفحات">
+  {% if page.has_previous %}
+    <a href="?{% query_transform page=page.previous_page_number %}" aria-label="الصفحة السابقة"><i data-lucide="chevron-right" class="icon-sm"></i></a>
+  {% else %}<span class="is-disabled" aria-hidden="true"><i data-lucide="chevron-right" class="icon-sm"></i></span>{% endif %}
+  {% for num in page.paginator.page_range %}
+    {% if num == page.number %}<span class="is-current num" aria-current="page">{{ num }}</span>
+    {% elif num > page.number|add:"-3" and num < page.number|add:"3" %}<a class="num" href="?{% query_transform page=num %}">{{ num }}</a>
+    {% elif num == 1 or num == page.paginator.num_pages %}<a class="num" href="?{% query_transform page=num %}">{{ num }}</a>
+    {% elif num == page.number|add:"-3" or num == page.number|add:"3" %}<span aria-hidden="true">…</span>{% endif %}
+  {% endfor %}
+  {% if page.has_next %}
+    <a href="?{% query_transform page=page.next_page_number %}" aria-label="الصفحة التالية"><i data-lucide="chevron-left" class="icon-sm"></i></a>
+  {% else %}<span class="is-disabled" aria-hidden="true"><i data-lucide="chevron-left" class="icon-sm"></i></span>{% endif %}
+</nav>
+<p class="text-center muted text-sm mt-2">عرض {{ page.start_index }}–{{ page.end_index }} من {{ page.paginator.count }}</p>
+{% endif %}

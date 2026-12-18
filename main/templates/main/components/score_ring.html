@@ -1,0 +1,14 @@
+{# Usage: include with score=<0-100> [size="sm|lg"] [caption="…"] #}
+{% with level=score|score_level %}
+<div class="ring{% if size %} ring--{{ size }}{% endif %} ring--{{ level }}" role="img" aria-label="درجة التشابه {{ score|floatformat:0 }}%">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle class="ring__track" cx="50" cy="50" r="44" fill="none" stroke-width="8"/>
+    <circle class="ring__bar" cx="50" cy="50" r="44" fill="none" stroke-width="8" stroke-dasharray="276.46"
+            style="stroke-dashoffset:276.46" data-ring="{{ score|ring_offset }}"/>
+  </svg>
+  <div class="ring__label">
+    <span class="ring__value">{{ score|floatformat:0 }}%</span>
+    <span class="ring__caption">{{ caption|default:"تشابه" }}</span>
+  </div>
+</div>
+{% endwith %}
