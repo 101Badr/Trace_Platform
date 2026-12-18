@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="no-js">
+<head>
+  {% include "main/includes/head.html" %}
+  <title>{% block title %}لوحة التحكم{% endblock %} · مفقود TRACE</title>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+  <div class="app">
+    {% include "main/includes/sidebar.html" %}
+    <div class="main">
+      {% include "main/includes/topbar.html" %}
+      <main id="main" class="content" tabindex="-1">
+        {% block breadcrumbs %}{% endblock %}
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="app-footer between">
+        <span>مفقود | TRACE · {{ active_org.name }}</span>
+        <span><a class="link" href="{% url 'main:privacy' %}">الخصوصية</a> · <a class="link" href="{% url 'main:terms' %}">الشروط</a></span>
+      </footer>
+    </div>
+  </div>
+  {% include "main/includes/messages.html" %}
+  {% include "main/includes/confirm_modal.html" %}
+  {% block modals %}{% endblock %}
+  {% include "main/includes/scripts.html" %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,14 @@
+<div class="toasts" aria-live="polite" aria-atomic="false">
+  {% for message in messages %}
+  <div class="toast toast--{{ message.tags|default:'info' }}" role="{% if message.tags == 'danger' %}alert{% else %}status{% endif %}">
+    <span class="toast__icon">
+      {% if message.tags == "success" %}<i data-lucide="check-circle-2"></i>
+      {% elif message.tags == "warning" %}<i data-lucide="alert-triangle"></i>
+      {% elif message.tags == "danger" %}<i data-lucide="x-circle"></i>
+      {% else %}<i data-lucide="info"></i>{% endif %}
+    </span>
+    <div>{{ message }}</div>
+    <button type="button" class="toast__close" aria-label="إغلاق التنبيه"><i data-lucide="x" class="icon-sm"></i></button>
+  </div>
+  {% endfor %}
+</div>

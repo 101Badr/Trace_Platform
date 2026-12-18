@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="no-js">
+<head>
+  {% include "main/includes/head.html" %}
+  <title>{% block title %}مفقود | TRACE — الأشياء تُفقد. لكن أثرها لا يختفي.{% endblock %}</title>
+  {% block extra_head %}{% endblock %}
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+  {% block navbar %}{% include "main/includes/navbar.html" %}{% endblock %}
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  {% block footer %}{% include "main/includes/footer.html" %}{% endblock %}
+  {% include "main/includes/messages.html" %}
+  {% include "main/includes/confirm_modal.html" %}
+  {% block modals %}{% endblock %}
+  {% include "main/includes/scripts.html" %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

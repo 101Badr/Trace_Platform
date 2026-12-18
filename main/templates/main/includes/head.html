@@ -1,0 +1,36 @@
+{% load static %}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="مفقود | TRACE — منصة ذكية لإدارة المفقودات وربط البلاغات المتشابهة وإعادة الممتلكات إلى أصحابها.">
+<meta name="color-scheme" content="light dark">
+<script>
+  /* Apply the saved theme before first paint (prevents a light/dark flash). */
+  (function () {
+    var root = document.documentElement, theme = "light";
+    try {
+      theme = localStorage.getItem("trace-theme") ||
+        (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch (e) {}
+    root.setAttribute("data-theme", theme);
+    root.classList.remove("no-js"); root.classList.add("js");
+  })();
+</script>
+<link rel="icon" type="image/svg+xml" href="{% static 'main/images/branding/favicon.svg' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+{# CSS library (academy requirement): Bootstrap grid + utilities only, RTL build — no Bootstrap components/theme. #}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap-grid.rtl.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap-utilities.rtl.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="{% static 'main/css/tokens.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'main/css/themes.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'main/css/reset.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'main/css/typography.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'main/css/layout.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'main/css/components.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'main/css/pages.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'matching/css/matching.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'reports/css/reports.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'main/css/animations.css' %}?v={{ STATIC_V }}">
+<link rel="stylesheet" href="{% static 'main/css/responsive.css' %}?v={{ STATIC_V }}">
