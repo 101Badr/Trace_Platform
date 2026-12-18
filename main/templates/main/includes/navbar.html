@@ -1,0 +1,63 @@
+<header class="navbar" role="banner">
+  <div class="container navbar__inner">
+    {% include "main/includes/logo.html" %}
+    <nav class="navbar__links" aria-label="التنقل الرئيسي">
+      {% if request.resolver_match.url_name == "landing" %}
+        <a class="navbar__link is-active" href="#top">الرئيسية</a>
+        <a class="navbar__link" href="#how">كيف تعمل المنصة؟</a>
+        <a class="navbar__link" href="#features">المميزات</a>
+        <a class="navbar__link" href="#sectors">القطاعات</a>
+        <a class="navbar__link" href="#faq">الأسئلة الشائعة</a>
+      {% else %}
+        <a class="navbar__link" href="{% url 'main:landing' %}">الرئيسية</a>
+        <a class="navbar__link" href="{% url 'main:landing' %}#how">كيف تعمل المنصة؟</a>
+        <a class="navbar__link" href="{% url 'main:landing' %}#features">المميزات</a>
+        <a class="navbar__link" href="{% url 'main:landing' %}#sectors">القطاعات</a>
+        <a class="navbar__link" href="{% url 'main:landing' %}#faq">الأسئلة الشائعة</a>
+      {% endif %}
+    </nav>
+    <div class="navbar__actions">
+      {% include "main/includes/theme_toggle.html" %}
+      {% if user.is_authenticated %}
+        {% if active_membership %}
+        <a class="btn btn--primary btn--sm" href="{% url 'accounts:dashboard' %}"><i data-lucide="layout-dashboard" class="icon-sm"></i> لوحة التحكم</a>
+        {% else %}
+        <a class="btn btn--primary btn--sm" href="{% url 'accounts:onboarding' %}"><i data-lucide="list-checks" class="icon-sm"></i> إكمال الإعداد</a>
+        {% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}" class="btn--hide-sm">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--ghost btn--sm"><i data-lucide="log-out" class="icon-sm"></i> تسجيل الخروج</button>
+        </form>
+      {% else %}
+        <a class="btn btn--secondary btn--sm btn--hide-sm" href="{% url 'accounts:login' %}"><i data-lucide="user-round" class="icon-sm"></i> تسجيل الدخول</a>
+        <a class="btn btn--primary btn--sm" href="{% url 'accounts:register' %}">ابدأ الآن <i data-lucide="arrow-left" class="icon-sm"></i></a>
+      {% endif %}
+      <button type="button" class="btn btn--ghost btn--icon navbar__burger" data-toggle="#mobile-menu" aria-controls="mobile-menu" aria-expanded="false" aria-label="فتح القائمة">
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <a href="{% url 'main:landing' %}#top">الرئيسية</a>
+    <a href="{% url 'main:landing' %}#how">كيف تعمل المنصة؟</a>
+    <a href="{% url 'main:landing' %}#features">المميزات</a>
+    <a href="{% url 'main:landing' %}#sectors">القطاعات</a>
+    <a href="{% url 'main:landing' %}#faq">الأسئلة الشائعة</a>
+    <div class="cluster">
+      {% if user.is_authenticated %}
+        {% if active_membership %}
+        <a class="btn btn--primary btn--block" href="{% url 'accounts:dashboard' %}">لوحة التحكم</a>
+        {% else %}
+        <a class="btn btn--primary btn--block" href="{% url 'accounts:onboarding' %}">إكمال الإعداد</a>
+        {% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}" class="w-100">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--secondary btn--block"><i data-lucide="log-out" class="icon-sm"></i> تسجيل الخروج</button>
+        </form>
+      {% else %}
+        <a class="btn btn--secondary" href="{% url 'accounts:login' %}">تسجيل الدخول</a>
+        <a class="btn btn--primary" href="{% url 'accounts:register' %}">ابدأ الآن</a>
+      {% endif %}
+    </div>
+  </div>
+</header>

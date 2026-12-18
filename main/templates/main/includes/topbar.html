@@ -1,0 +1,37 @@
+<header class="topbar">
+  <button type="button" class="btn btn--ghost btn--icon topbar__burger" data-sidebar-toggle aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة الجانبية">
+    <i data-lucide="panel-right-open"></i>
+  </button>
+  {% if perms.reports.view_report %}
+  <form class="topbar__search search" method="get" action="{% url 'reports:list' %}" role="search">
+    <i data-lucide="search" class="icon-sm"></i>
+    <label for="global-search" class="sr-only">ابحث في البلاغات</label>
+    <input id="global-search" class="input" type="search" name="q" placeholder="ابحث برقم البلاغ أو اسم العنصر…" value="{{ request.GET.q|default:'' }}">
+  </form>
+  {% endif %}
+  <div class="topbar__actions">
+    {% include "main/includes/theme_toggle.html" %}
+    <a class="btn btn--ghost btn--icon notif-btn" href="{% url 'matching:notifications' %}" aria-label="الإشعارات{% if unread_notifications %} ({{ unread_notifications }} غير مقروءة){% endif %}">
+      <i data-lucide="bell"></i>
+      {% if unread_notifications %}<span class="notif-btn__count">{{ unread_notifications }}</span>{% endif %}
+    </a>
+    <div class="dropdown">
+      <button type="button" class="btn btn--ghost" style="padding:0 6px;gap:10px" data-dropdown aria-expanded="false" aria-haspopup="true" aria-label="قائمة الحساب">
+        <span class="avatar">{% if user.profile.avatar %}<img src="{% url 'accounts:avatar' user.pk %}" alt="">{% else %}{{ user.profile.initials }}{% endif %}</span>
+        <span class="d-none d-md-inline text-sm strong">{{ user|display_name }}</span>
+        <i data-lucide="chevron-down" class="icon-sm muted d-none d-md-inline"></i>
+      </button>
+      <div class="dropdown__menu">
+        <p class="dropdown__label">{{ user.email|default:user.username }}</p>
+        <a class="dropdown__item" href="{% url 'accounts:profile' %}"><i data-lucide="user-round" class="icon-sm"></i> الملف الشخصي</a>
+        <a class="dropdown__item" href="{% url 'accounts:password_change' %}"><i data-lucide="key-round" class="icon-sm"></i> تغيير كلمة المرور</a>
+        <a class="dropdown__item" href="{% url 'main:landing' %}"><i data-lucide="globe" class="icon-sm"></i> الصفحة التعريفية</a>
+        <div class="dropdown__sep"></div>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="dropdown__item" style="color:var(--danger-text)"><i data-lucide="log-out" class="icon-sm"></i> تسجيل الخروج</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>

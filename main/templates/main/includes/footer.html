@@ -1,0 +1,42 @@
+<footer class="footer" role="contentinfo">
+  <div class="container footer__grid">
+    <div>
+      {% include "main/includes/logo.html" %}
+      <p class="muted mt-3 text-sm" style="max-width:36ch">منصة ذكية تساعد المؤسسات على إدارة المفقودات وربط البلاغات المتشابهة وإعادة الممتلكات إلى أصحابها بسهولة وأمان.</p>
+      <p class="mt-2 en text-sm muted">Find what matters.</p>
+    </div>
+    <div>
+      <h4>المنصة</h4>
+      <ul>
+        <li><a href="{% url 'main:landing' %}#how">كيف تعمل المنصة؟</a></li>
+        <li><a href="{% url 'main:landing' %}#engine">محرك المطابقة</a></li>
+        <li><a href="{% url 'main:landing' %}#sectors">القطاعات</a></li>
+        <li><a href="{% url 'main:landing' %}#faq">الأسئلة الشائعة</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>الحساب</h4>
+      <ul>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'accounts:dashboard' %}">لوحة التحكم</a></li>
+          <li><a href="{% url 'accounts:profile' %}">الملف الشخصي</a></li>
+        {% else %}
+          <li><a href="{% url 'accounts:login' %}">تسجيل الدخول</a></li>
+          <li><a href="{% url 'accounts:register' %}">إنشاء حساب</a></li>
+        {% endif %}
+        <li><a href="{% url 'main:ui_showcase' %}">نظام التصميم</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>قانوني</h4>
+      <ul>
+        <li><a href="{% url 'main:privacy' %}">سياسة الخصوصية</a></li>
+        <li><a href="{% url 'main:terms' %}">شروط الاستخدام</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer__bottom between">
+    <span>© {% now "Y" %} مفقود | TRACE — مشروع تخرج أكاديمية تطوير الويب بـ Python وDjango.</span>
+    <span class="en">Built with Django · Vanilla JS</span>
+  </div>
+</footer>

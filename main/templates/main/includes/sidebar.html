@@ -1,0 +1,88 @@
+{% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+<aside class="sidebar" id="sidebar" aria-label="القائمة الجانبية">
+  <div class="sidebar__brand">{% include "main/includes/logo.html" %}</div>
+
+  {% if active_org %}
+  <div class="dropdown">
+    <button type="button" class="sidebar__org" style="width:100%;text-align:start" data-dropdown aria-expanded="false" aria-haspopup="true">
+      <span class="sidebar__org-logo">
+        {% if active_org.logo %}<img src="{% url 'accounts:organization_logo' active_org.pk %}" alt="">{% else %}<i data-lucide="building-2"></i>{% endif %}
+      </span>
+      <span style="min-width:0;flex:1">
+        <span class="sidebar__org-name d-block text-truncate">{{ active_org.name }}</span>
+        <span class="sidebar__org-role">{{ active_membership.get_role_display }}</span>
+      </span>
+      <i data-lucide="chevrons-up-down" class="icon-sm muted"></i>
+    </button>
+    <div class="dropdown__menu" style="inset-inline-end:auto;inset-inline-start:0;width:100%">
+      <p class="dropdown__label">تبديل المؤسسة النشطة</p>
+      {% for m in user_memberships %}
+        <form method="post" action="{% url 'accounts:switch_organization' %}">
+          {% csrf_token %}
+          <input type="hidden" name="organization" value="{{ m.organization_id }}">
+          <button type="submit" class="dropdown__item{% if m.organization_id == active_org.pk %} is-active{% endif %}">
+            <i data-lucide="{% if m.organization_id == active_org.pk %}check{% else %}building{% endif %}" class="icon-sm"></i>
+            <span>{{ m.organization.name }}<br><small class="muted">{{ m.get_role_display }}</small></span>
+          </button>
+        </form>
+      {% endfor %}
+      <div class="dropdown__sep"></div>
+      <a class="dropdown__item" href="{% url 'accounts:onboarding' %}"><i data-lucide="plus" class="icon-sm"></i> إنشاء أو انضمام لمؤسسة</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <nav class="sidebar__nav" aria-label="أقسام لوحة التحكم">
+    <a class="sidebar__link{% if url_name == 'dashboard' %} is-active{% endif %}" href="{% url 'accounts:dashboard' %}"{% if url_name == 'dashboard' %} aria-current="page"{% endif %}><i data-lucide="layout-dashboard"></i> نظرة عامة</a>
+    {% if perms.reports.view_report %}
+    <a class="sidebar__link{% if ns == 'reports' and url_name in 'list,detail,update,delete,success' %} is-active{% endif %}" href="{% url 'reports:list' %}"><i data-lucide="files"></i> {% if is_team %}البلاغات{% else %}بلاغاتي{% endif %}</a>
+    {% endif %}
+    {% if nav.add_report %}
+    <a class="sidebar__link{% if url_name == 'create' and ns == 'reports' %} is-active{% endif %}" href="{% url 'reports:create' %}"><i data-lucide="file-plus-2"></i> إضافة بلاغ</a>
+    {% endif %}
+    {% if nav.matches %}
+    <a class="sidebar__link{% if ns == 'matching' and url_name in 'list,compare' %} is-active{% endif %}" href="{% url 'matching:list' %}"><i data-lucide="git-compare-arrows"></i> المطابقات</a>
+    {% endif %}
+    {% if nav.claims %}
+    <a class="sidebar__link{% if ns == 'matching' and 'claim' in url_name or url_name == 'handover_create' %} is-active{% endif %}" href="{% url 'matching:claims' %}"><i data-lucide="hand-helping"></i> طلبات الاسترداد</a>
+    {% endif %}
+
+    {% if is_team %}
+    <p class="sidebar__section">التشغيل</p>
+    {% if nav.inventory %}
+    <a class="sidebar__link{% if url_name == 'inventory' %} is-active{% endif %}" href="{% url 'reports:inventory' %}"><i data-lucide="archive"></i> الموجودات</a>
+    {% endif %}
+    {% if nav.locations %}
+    <a class="sidebar__link{% if url_name == 'locations' or url_name == 'location_create' or url_name == 'location_update' %} is-active{% endif %}" href="{% url 'reports:locations' %}"><i data-lucide="map-pinned"></i> المواقع</a>
+    <a class="sidebar__link{% if url_name == 'categories' or url_name == 'category_create' or url_name == 'category_update' %} is-active{% endif %}" href="{% url 'reports:categories' %}"><i data-lucide="tags"></i> الفئات</a>
+    {% endif %}
+    {% if nav.analytics %}
+    <a class="sidebar__link{% if url_name == 'analytics' %} is-active{% endif %}" href="{% url 'matching:analytics' %}"><i data-lucide="chart-no-axes-combined"></i> التحليلات</a>
+    <a class="sidebar__link{% if url_name == 'activity' %} is-active{% endif %}" href="{% url 'matching:activity' %}"><i data-lucide="history"></i> سجل النشاط</a>
+    {% endif %}
+    {% if nav.members %}
+    <a class="sidebar__link{% if url_name == 'members' or url_name == 'member_update' %} is-active{% endif %}" href="{% url 'accounts:members' %}"><i data-lucide="users-round"></i> الموظفون</a>
+    {% endif %}
+    {% if nav.settings %}
+    <a class="sidebar__link{% if url_name == 'organization_settings' %} is-active{% endif %}" href="{% url 'accounts:organization_settings' %}"><i data-lucide="settings"></i> الإعدادات</a>
+    {% endif %}
+    {% endif %}
+    {% if user.is_superuser %}
+    <a class="sidebar__link" href="{% url 'admin:index' %}"><i data-lucide="shield"></i> إدارة المنصة</a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar__footer">
+    <div class="sidebar__help">
+      <strong>رمز انضمام الأعضاء</strong>
+      {% if active_org.allow_member_join %}
+        شاركه مع من فقد شيئاً لينضم ويسجل بلاغه:
+        <span class="d-block mt-2 en" style="font-size:1.1rem;font-weight:700;letter-spacing:.15em;color:#fff">{{ active_org.join_code }}</span>
+      {% else %}
+        الانضمام المفتوح متوقف لهذه المؤسسة.
+      {% endif %}
+    </div>
+  </div>
+</aside>
+<div class="sidebar-backdrop" aria-hidden="true"></div>
+{% endwith %}
