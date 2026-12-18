@@ -1,0 +1,18 @@
+{% extends "main/public_base.html" %}
+{% block title %}الانضمام إلى مؤسسة · مفقود TRACE{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="container-narrow" style="padding:var(--space-7) 0;max-width:560px">
+  <nav aria-label="مسار التنقل"><ol class="breadcrumbs"><li><a href="{% url 'accounts:onboarding' %}">الإعداد</a></li><li><span aria-current="page">الانضمام برمز</span></li></ol></nav>
+  <div class="card" style="padding:var(--space-6)">
+    <span class="icon-box"><i data-lucide="key-round"></i></span>
+    <h1 class="mt-3" style="font-size:var(--text-2xl)">الانضمام إلى مؤسسة</h1>
+    <p class="muted mt-2">أدخل الرمز المكون من 8 خانات المعروض في مكتب المفقودات. ستنضم بدور <strong>عضو</strong> يسمح لك بتسجيل بلاغاتك ومتابعتها فقط.</p>
+    <form method="post" class="mt-4" data-loading novalidate>
+      {% csrf_token %}
+      {% include "main/components/field.html" with field=form.join_code %}
+      <button type="submit" class="btn btn--primary btn--block mt-4">انضمام</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

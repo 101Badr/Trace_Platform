@@ -1,0 +1,39 @@
+{% extends "main/base.html" %}
+{% block title %}إعدادات المؤسسة{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>إعدادات المؤسسة</h1><p>بيانات «{{ organization.name }}» وطريقة انضمام الأعضاء.</p></div></div>
+<div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+  <form method="post" enctype="multipart/form-data" class="card" data-loading novalidate>
+    {% csrf_token %}
+    {% include "main/components/form_errors.html" %}
+    {% include "main/components/field.html" with field=form.name %}
+    {% include "main/components/field.html" with field=form.organization_type %}
+    <div class="grid-2 mt-3" style="gap:var(--space-3)">{% include "main/components/field.html" with field=form.email %}{% include "main/components/field.html" with field=form.phone %}</div>
+    <div class="mt-3">{% include "main/components/field.html" with field=form.address %}</div>
+    {% include "main/components/field.html" with field=form.logo %}
+    <div class="mt-3">{% include "main/components/check.html" with field=form.allow_member_join %}</div>
+    <div class="form-actions"><button class="btn btn--primary" type="submit">حفظ الإعدادات</button></div>
+  </form>
+  <div class="stack">
+    <section class="card">
+      <h2 class="card__title"><i data-lucide="key-round" class="icon-sm"></i> رمز انضمام الأعضاء</h2>
+      <p class="muted text-sm mt-2">يمنح دور «عضو» فقط. اعرضه في مكتب المفقودات أو اطبعه.</p>
+      <div class="between mt-3" style="padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--surface-2)">
+        <span class="en" style="font-size:1.4rem;font-weight:700;letter-spacing:.2em">{{ organization.join_code }}</span>
+        <button type="button" class="btn btn--ghost btn--icon btn--sm" data-copy="{{ organization.join_code }}" aria-label="نسخ الرمز"><i data-lucide="copy"></i></button>
+      </div>
+      <form method="post" action="{% url 'accounts:regenerate_join_code' %}" class="mt-3" data-confirm="سيتوقف الرمز الحالي عن العمل فوراً. هل تريد توليد رمز جديد؟" data-confirm-label="توليد رمز جديد">
+        {% csrf_token %}<button class="btn btn--secondary btn--sm" type="submit"><i data-lucide="refresh-cw" class="icon-sm"></i> توليد رمز جديد</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2 class="card__title"><i data-lucide="sliders-horizontal" class="icon-sm"></i> إدارة سريعة</h2>
+      <div class="stack mt-3">
+        <a class="link" href="{% url 'reports:categories' %}"><i data-lucide="tags" class="icon-sm"></i> الفئات</a>
+        <a class="link" href="{% url 'reports:locations' %}"><i data-lucide="map-pinned" class="icon-sm"></i> المواقع</a>
+        <a class="link" href="{% url 'accounts:members' %}"><i data-lucide="users-round" class="icon-sm"></i> الموظفون والدعوات</a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
