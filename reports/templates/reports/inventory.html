@@ -1,0 +1,54 @@
+{% extends "main/base.html" %}
+{% block title %}مخزون الموجودات{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>مخزون الموجودات</h1><p>العناصر المعثور عليها في «{{ active_org.name }}» مرتبة من الأقدم تخزيناً.</p></div>
+  {% if nav.add_report %}<a class="btn btn--primary" href="{% url 'reports:create' %}"><i data-lucide="package-plus" class="icon-sm"></i> تسجيل موجود</a>{% endif %}
+</div>
+
+<div class="stats mb-5">
+  <div class="stat"><div class="stat__top"><span class="icon-box icon-box--sm"><i data-lucide="warehouse"></i></span>في المخزن</div><p class="stat__value num">{{ stats.stored }}</p><p class="stat__hint">عناصر لم تُسلّم أو تُغلق</p></div>
+  <div class="stat"><div class="stat__top"><span class="icon-box icon-box--sm icon-box--warning"><i data-lucide="file-question"></i></span>عليها مطالبات</div><p class="stat__value num">{{ stats.with_claims }}</p><p class="stat__hint">مطالبات مفتوحة أو معتمدة</p></div>
+  <div class="stat"><div class="stat__top"><span class="icon-box icon-box--sm icon-box--success"><i data-lucide="hand-helping"></i></span>أُعيدت لأصحابها</div><p class="stat__value num">{{ stats.returned }}</p><p class="stat__hint">تسليمات موثقة</p></div>
+</div>
+
+<div class="toolbar">
+  <div class="segmented" aria-label="حالة المخزون">
+    <a href="?state=stored" class="{% if state == 'stored' %}is-active{% endif %}">في المخزن</a>
+    <a href="?state=returned" class="{% if state == 'returned' %}is-active{% endif %}">أُعيدت</a>
+    <a href="?state=all" class="{% if state == 'all' %}is-active{% endif %}">الكل</a>
+  </div>
+  <form method="get" role="search" class="input-icon" style="min-width:min(320px,100%)">
+    <input type="hidden" name="state" value="{{ state }}">
+    <i data-lucide="search" class="icon-sm"></i>
+    <input type="search" name="q" class="input" value="{{ q }}" placeholder="الرقم المرجعي أو مكان التخزين…" aria-label="بحث في المخزون">
+  </form>
+</div>
+
+{% if page.object_list %}
+<div class="table-wrap">
+  <table class="table table--stack">
+    <caption class="sr-only">عناصر المخزون</caption>
+    <thead><tr><th scope="col">العنصر</th><th scope="col">مكان التخزين</th><th scope="col">مدة التخزين</th><th scope="col">تطابقات</th><th scope="col">مطالبات</th><th scope="col">الحالة</th><th scope="col"><span class="sr-only">إجراءات</span></th></tr></thead>
+    <tbody>
+    {% for report in page.object_list %}
+      <tr>
+        <td class="cell-main"><a href="{{ report.get_absolute_url }}" class="cell-item">
+          {% with cover=report.cover_image %}{% if cover %}<img class="thumb" src="{{ cover.get_absolute_url }}" alt="" loading="lazy">{% else %}<span class="thumb icon-box"><i data-lucide="{{ report.category.icon }}" class="icon-sm"></i></span>{% endif %}{% endwith %}
+          <span><strong>{{ report.title }}</strong><span class="ref text-xs muted">{{ report.reference_number }}</span></span></a></td>
+        <td data-label="مكان التخزين">{{ report.storage_location|default:"—" }}</td>
+        <td data-label="مدة التخزين">{% with days=report.days_in_storage %}{% if days is not None %}<span class="badge {% if days > 30 %}badge--warning{% else %}badge--muted{% endif %} num">{{ days }} يوم</span>{% else %}—{% endif %}{% endwith %}</td>
+        <td data-label="تطابقات" class="num">{{ report.match_count }}</td>
+        <td data-label="مطالبات">{% if report.approved_claims %}<span class="badge badge--success">معتمدة</span>{% elif report.open_claims %}<span class="badge badge--warning num">{{ report.open_claims }} مفتوحة</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td data-label="الحالة">{% status_badge report %}</td>
+        <td data-label="إجراءات"><a class="btn btn--ghost btn--sm" href="{% url 'reports:qr' report.pk %}" aria-label="ملصق QR للعنصر {{ report.reference_number }}"><i data-lucide="qr-code" class="icon-sm"></i> QR</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "main/components/pagination.html" with page=page %}
+{% else %}
+<div class="card">{% if q %}{% include "main/components/empty_state.html" with title="لا نتائج" text="لم نجد عناصر تطابق بحثك في هذا القسم." %}{% else %}{% include "main/components/empty_state.html" with title="المخزون فارغ" text="لا توجد موجودات في هذا القسم حالياً." %}{% endif %}</div>
+{% endif %}
+{% endblock %}

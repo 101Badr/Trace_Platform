@@ -1,0 +1,24 @@
+{% extends "main/base.html" %}
+{% block title %}ملصق QR · {{ report.reference_number }}{% endblock %}
+{% block content %}
+<nav aria-label="مسار التنقل"><ol class="breadcrumbs">
+  <li><a href="{% url 'reports:inventory' %}">المخزون</a></li>
+  <li><a href="{{ report.get_absolute_url }}">{{ report.reference_number }}</a></li>
+  <li><span aria-current="page">ملصق QR</span></li>
+</ol></nav>
+<div class="container-narrow" style="max-width:520px">
+  <div class="card qr-label" style="padding:var(--space-6);text-align:center">
+    <div class="cluster" style="justify-content:center;gap:8px">{% include "main/includes/logo_mark.html" %}<strong>{{ active_org.name }}</strong></div>
+    <div class="qr-label__code mt-4" aria-label="رمز QR يفتح صفحة البلاغ المحمية">{{ qr_svg|safe }}</div>
+    <p class="ref num mt-3" style="font-size:var(--text-xl)">{{ report.reference_number }}</p>
+    <p class="text-sm mt-1">{{ report.category.name }} · {{ report.received_at|default:report.created_at|date:"j M Y" }}</p>
+    {% if report.storage_location %}<p class="text-sm muted mt-1">المخزن: {{ report.storage_location }}</p>{% endif %}
+    <p class="text-xs muted mt-3">الرمز يفتح صفحة البلاغ لأعضاء فريق المؤسسة فقط، ولا يحتوي أي بيانات سرية.</p>
+  </div>
+  <div class="cluster mt-4 no-print" style="justify-content:center">
+    <button type="button" class="btn btn--primary" onclick="window.print()"><i data-lucide="printer" class="icon-sm"></i> طباعة</button>
+    <a class="btn btn--secondary" href="?download=1"><i data-lucide="download" class="icon-sm"></i> تنزيل SVG</a>
+    <a class="btn btn--ghost" href="{{ report.get_absolute_url }}">رجوع</a>
+  </div>
+</div>
+{% endblock %}
