@@ -1,0 +1,147 @@
+{% extends "main/base.html" %}
+{% block title %}مقارنة {{ lost.reference_number }} ↔ {{ found.reference_number }}{% endblock %}
+{% block content %}
+<nav aria-label="مسار التنقل"><ol class="breadcrumbs">
+  <li><a href="{% url 'matching:list' %}">التطابقات</a></li>
+  <li><span aria-current="page">مقارنة #{{ match.pk }}</span></li>
+</ol></nav>
+
+<section class="card compare-head" aria-labelledby="compare-title">
+  {% include "main/components/score_ring.html" with score=match.score size="lg" %}
+  <div class="compare-head__explain">
+    <div class="cluster" style="gap:8px">{% status_badge match %}<span class="badge badge--outline">{{ match.level_label }}</span>
+      <span class="badge badge--muted">اكتمال البيانات <span class="num">{{ match.data_completeness|floatformat:0 }}%</span></span></div>
+    <h1 id="compare-title" class="mt-2" style="font-size:var(--text-2xl)">لماذا اقترح المحرك هذا التطابق؟</h1>
+    <p>الدرجة مجموع موزون لستة عوامل. العامل الناقص يأخذ درجة محايدة (50) بدلاً من معاقبته، أما التعارض الصريح فيخفض الدرجة. لا يُعتمد أي تطابق دون مراجعة بشرية.</p>
+    <p class="text-xs mt-2">المستويات: عالي ≥ {{ level_thresholds.0|floatformat:0 }} · محتمل ≥ {{ level_thresholds.1|floatformat:0 }} · ضعيف ≥ {{ level_thresholds.2|floatformat:0 }} · خوارزمية <span class="num" dir="ltr">{{ match.algorithm_version }}</span></p>
+  </div>
+  <div class="stack" style="gap:8px;min-width:180px">
+    {% if match.reviewed_by %}<p class="text-xs muted">آخر مراجعة: {{ match.reviewed_by|display_name }}</p>{% endif %}
+    {% if can_claim %}<a class="btn btn--primary" href="{% url 'matching:claim_create' match.pk %}"><i data-lucide="file-check-2" class="icon-sm"></i> {% if is_team %}تسجيل مطالبة عن المالك{% else %}هذا غرضي — قدّم مطالبة{% endif %}</a>{% endif %}
+    {% if my_open_claim %}<a class="btn btn--secondary" href="{{ my_open_claim.get_absolute_url }}"><i data-lucide="file-clock" class="icon-sm"></i> متابعة مطالبتي</a>{% endif %}
+  </div>
+</section>
+
+<div class="compare-layout mt-5">
+  <div>
+    <div class="compare-switch" data-compare-switch="#compare-pair">
+      <div class="segmented" role="group" aria-label="عرض أحد البلاغين">
+        <button type="button" data-show="both" class="is-active" aria-pressed="true">الاثنان</button>
+        <button type="button" data-show="lost" aria-pressed="false">المفقود</button>
+        <button type="button" data-show="found" aria-pressed="false">الموجود</button>
+      </div>
+    </div>
+    <div class="compare-pair" id="compare-pair" data-show="both">
+      <article class="compare-col compare-col--lost" aria-labelledby="lost-title">
+        <div class="compare-col__media">
+          {% if lost_images %}<img src="{{ lost_images.0.get_absolute_url }}" alt="صورة {{ lost.title }}">{% else %}<div class="placeholder-media"><i data-lucide="{{ lost.category.icon }}"></i></div>{% endif %}
+          <span class="badge badge--lost">بلاغ فقد</span>
+        </div>
+        <div class="compare-col__head"><strong id="lost-title">{{ lost.title }}</strong>
+          <p class="text-xs muted mt-1"><a class="ref link" href="{{ lost.get_absolute_url }}">{{ lost.reference_number }}</a>{% if is_team %} · {{ lost.reporter|display_name }}{% endif %}</p></div>
+        <dl class="kv" style="padding:var(--space-4) var(--space-5)">
+          <dt>الفئة</dt><dd>{{ lost.category.name }}</dd>
+          <dt>اللون</dt><dd>{% if lost.color %}<span class="cluster" style="gap:6px"><span class="swatch" style="background:{{ color_swatches|get_item:lost.color }}"></span>{{ lost.get_color_display }}</span>{% else %}—{% endif %}</dd>
+          <dt>العلامة</dt><dd>{{ lost.brand|default:"—" }}</dd>
+          <dt>الموقع</dt><dd>{{ lost.location|default:"—" }}</dd>
+          <dt>التاريخ</dt><dd>{{ lost.event_datetime|date:"j M Y، H:i" }}</dd>
+          <dt>الوصف</dt><dd>{{ lost.description|truncatewords:40 }}</dd>
+        </dl>
+      </article>
+
+      <div class="compare-bridge" aria-hidden="true"><span class="compare-bridge__line"></span><span class="compare-bridge__node"><i data-lucide="git-compare-arrows" class="icon-sm"></i></span></div>
+
+      <article class="compare-col compare-col--found" aria-labelledby="found-title">
+        <div class="compare-col__media">
+          {% if is_team %}
+            {% if found_images %}<img src="{{ found_images.0.get_absolute_url }}" alt="صورة {{ found.title }}">{% else %}<div class="placeholder-media"><i data-lucide="{{ found.category.icon }}"></i></div>{% endif %}
+          {% else %}
+            <div class="locked-media"><i data-lucide="lock-keyhole"></i><span class="text-sm">تظهر الصورة بعد التحقق من الملكية</span></div>
+          {% endif %}
+          <span class="badge badge--found">بلاغ عثور</span>
+        </div>
+        <div class="compare-col__head"><strong id="found-title">{% if is_team %}{{ found.title }}{% else %}عنصر من فئة {{ found.category.name }}{% endif %}</strong>
+          <p class="text-xs muted mt-1">{% if is_team %}<a class="ref link" href="{{ found.get_absolute_url }}">{{ found.reference_number }}</a>{% else %}<span class="ref">{{ found.reference_number }}</span>{% endif %}{% if is_team and found.storage_location %} · {{ found.storage_location }}{% endif %}</p></div>
+        <dl class="kv" style="padding:var(--space-4) var(--space-5)">
+          <dt>الفئة</dt><dd>{{ found.category.name }}</dd>
+          {% if is_team %}
+          <dt>اللون</dt><dd>{% if found.color %}<span class="cluster" style="gap:6px"><span class="swatch" style="background:{{ color_swatches|get_item:found.color }}"></span>{{ found.get_color_display }}</span>{% else %}—{% endif %}</dd>
+          <dt>العلامة</dt><dd>{{ found.brand|default:"—" }}</dd>
+          {% endif %}
+          <dt>الموقع</dt><dd>{{ found.location|default:"—" }}</dd>
+          <dt>التاريخ</dt><dd>{{ found.event_datetime|date:"j M Y" }}</dd>
+          {% if is_team %}<dt>الوصف</dt><dd>{{ found.description|truncatewords:40 }}</dd>
+          {% else %}<dt>التفاصيل</dt><dd class="muted">محجوبة لحماية المالك الحقيقي. ستُسأل عن علامات مميزة عند تقديم المطالبة.</dd>{% endif %}
+        </dl>
+      </article>
+    </div>
+
+    <section class="compare-table" aria-labelledby="factors-title">
+      <h2 id="factors-title" class="sr-only">تفصيل العوامل</h2>
+      <div class="compare-row compare-row--head" aria-hidden="true"><span>العامل والوزن</span><span>الحكم</span><span>المساهمة</span><span>الدرجة</span></div>
+      {% for key in factor_order %}{% with f=breakdown|get_item:key %}{% if f %}
+      <div class="compare-row">
+        <div class="compare-row__label"><i data-lucide="{% if key == 'category' %}tags{% elif key == 'color' %}palette{% elif key == 'location' %}map-pin{% elif key == 'date' %}calendar-clock{% elif key == 'brand' %}badge-check{% else %}text{% endif %}" class="icon-sm"></i>{{ f.label }} <span class="text-xs muted num">{% widthratio f.weight 1 100 %}%</span></div>
+        <div class="compare-row__verdict">
+          <span class="verdict verdict--{{ f.state }}">{% if f.state == 'match' %}<i data-lucide="check-circle-2" class="icon-sm"></i> متطابق{% elif f.state == 'partial' %}<i data-lucide="circle-dot" class="icon-sm"></i> تشابه جزئي{% elif f.state == 'conflict' %}<i data-lucide="x-circle" class="icon-sm"></i> تعارض{% else %}<i data-lucide="circle-dashed" class="icon-sm"></i> بيانات ناقصة{% endif %}</span>
+          <span class="text-xs muted">{{ f.detail }}</span>
+        </div>
+        <div class="factor factor--{{ f.state }}"><span class="factor__name num">+{{ f.weighted|floatformat:1 }}</span><span class="factor__val">من {% widthratio f.weight 1 100 %}</span>{% include "main/components/meter.html" with value=f.score label=f.label %}</div>
+        <div class="num" style="font-weight:700;color:var(--text-strong)">{{ f.score|floatformat:0 }}<span class="muted text-xs">/100</span></div>
+      </div>
+      {% endif %}{% endwith %}{% endfor %}
+    </section>
+  </div>
+
+  <aside class="stack-lg" aria-label="قرارات ومراجعة">
+    {% if can_review %}
+    <section class="card side-panel" aria-labelledby="review-title">
+      <div class="card__head"><h2 id="review-title" class="card__title"><i data-lucide="gavel" class="icon-sm"></i> قرار المراجع</h2></div>
+      {% if can_view_private and lost.private_details %}
+      <div class="secret mb-4"><p class="secret__head"><i data-lucide="lock-keyhole" class="icon-sm"></i> تفاصيل المفقود السرية</p><p class="text-sm">{{ lost.private_details }}</p></div>
+      {% endif %}
+      {% if can_view_private and found.private_details %}
+      <div class="secret mb-4"><p class="secret__head"><i data-lucide="lock-keyhole" class="icon-sm"></i> ملاحظات الموجود السرية</p><p class="text-sm">{{ found.private_details }}</p></div>
+      {% endif %}
+      <form method="post" class="stack" style="gap:var(--space-3)" id="review-form">
+        {% csrf_token %}
+        {% include "main/components/field.html" with field=note_form.note %}
+        <p class="field__help">الملاحظة إلزامية عند الرفض أو طلب معلومات، وتُرسل لصاحب البلاغ.</p>
+        <div class="stack" style="gap:8px">
+          {% if match.status == "SUGGESTED" %}<button class="btn btn--secondary btn--block" formaction="{% url 'matching:action' match.pk 'start_review' %}"><i data-lucide="scan-search" class="icon-sm"></i> بدء التحقق</button>{% endif %}
+          {% if match.status != "CONFIRMED" %}<button class="btn btn--primary btn--block" formaction="{% url 'matching:action' match.pk 'confirm' %}"><i data-lucide="check" class="icon-sm"></i> تأكيد التطابق</button>{% endif %}
+          <button class="btn btn--soft btn--block" formaction="{% url 'matching:action' match.pk 'request_info' %}"><i data-lucide="message-circle-question" class="icon-sm"></i> طلب معلومات</button>
+          <button class="btn btn--danger-soft btn--block" formaction="{% url 'matching:action' match.pk 'reject' %}"><i data-lucide="x" class="icon-sm"></i> رفض التطابق</button>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+
+    <section class="card" aria-labelledby="claims-title">
+      <div class="card__head"><h2 id="claims-title" class="card__title">مطالبات الملكية</h2></div>
+      {% if claims %}
+      <ul class="stack" style="gap:10px">
+        {% for claim in claims %}
+        <li><a class="between" href="{{ claim.get_absolute_url }}" style="gap:8px">
+          <span><strong class="text-sm">{{ claim.claimant|display_name }}</strong><span class="text-xs muted d-block">{{ claim.submitted_at|timesince }}</span></span>
+          {% status_badge claim %}</a></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted text-sm">لا توجد مطالبات على هذا التطابق.</p>{% endif %}
+    </section>
+
+    {% if is_team %}
+    <section class="card" aria-labelledby="checklist-title">
+      <div class="card__head"><h2 id="checklist-title" class="card__title">قائمة التحقق قبل الاعتماد</h2></div>
+      <ul class="stack text-sm" style="gap:10px">{% for key, label in checklist.items %}<li class="cluster" style="gap:8px;flex-wrap:nowrap"><i data-lucide="square-check" class="icon-sm"></i>{{ label }}</li>{% endfor %}</ul>
+      <p class="field__help mt-3">تُستوفى هذه البنود داخل صفحة المطالبة عند اتخاذ القرار.</p>
+    </section>
+    {% endif %}
+
+    <section class="card" aria-labelledby="history-title">
+      <div class="card__head"><h2 id="history-title" class="card__title">سجل التطابق</h2></div>
+      {% include "main/components/timeline.html" with entries=history %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

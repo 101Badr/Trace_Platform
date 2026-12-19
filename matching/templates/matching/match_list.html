@@ -1,0 +1,43 @@
+{% extends "main/base.html" %}
+{% block title %}التطابقات{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{% if is_team %}التطابقات المقترحة{% else %}تطابقات بلاغاتي{% endif %}</h1>
+    <p>{% if is_team %}أزواج اقترحها محرك المطابقة وتحتاج مراجعة بشرية قبل أي قرار.{% else %}عناصر موجودة قد تكون ما فقدته. لن تظهر تفاصيل العنصر كاملة إلا بعد التحقق من الملكية.{% endif %}</p></div>
+</div>
+
+<div class="cluster mb-4 text-xs" aria-label="مستويات الدرجة" style="gap:8px">
+  <span class="badge badge--success">عالي ≥ {{ thresholds.high|floatformat:0 }}</span>
+  <span class="badge badge--accent">محتمل ≥ {{ thresholds.probable|floatformat:0 }}</span>
+  <span class="badge badge--warning">ضعيف ≥ {{ thresholds.low|floatformat:0 }}</span>
+  <span class="muted">أقل من {{ thresholds.low|floatformat:0 }} لا يُقترح.</span>
+</div>
+
+<form method="get" class="card" role="search" aria-label="تصفية التطابقات">
+  <div class="filters">
+    {% include "main/components/field.html" with field=form.min_score %}
+    {% include "main/components/field.html" with field=form.status %}
+    {% include "main/components/field.html" with field=form.category %}
+    {% include "main/components/field.html" with field=form.location %}
+    {% include "main/components/field.html" with field=form.sort %}
+  </div>
+  <div class="filters__more" id="more-filters"{% if not form.date_from.value and not form.date_to.value %} hidden{% endif %}>
+    {% include "main/components/field.html" with field=form.date_from %}
+    {% include "main/components/field.html" with field=form.date_to %}
+  </div>
+  <div class="cluster mt-3">
+    <button type="submit" class="btn btn--primary btn--sm"><i data-lucide="filter" class="icon-sm"></i> تطبيق</button>
+    <button type="button" class="btn btn--ghost btn--sm" data-toggle="#more-filters" aria-controls="more-filters"><i data-lucide="calendar-range" class="icon-sm"></i> نطاق التاريخ</button>
+    {% if request.GET %}<a class="btn btn--ghost btn--sm" href="{% url 'matching:list' %}"><i data-lucide="x" class="icon-sm"></i> مسح</a>{% endif %}
+  </div>
+  <p class="field__help mt-2">افتراضياً تُخفى التطابقات المرفوضة والمغلقة. اختر الحالة لعرضها.</p>
+</form>
+
+<p class="muted text-sm mt-4 mb-3" role="status"><strong class="num" style="color:var(--text-strong)">{{ page.paginator.count }}</strong> تطابق</p>
+{% if page.object_list %}
+  <div class="stack">{% for match in page.object_list %}{% include "matching/components/match_card.html" with match=match is_team=is_team %}{% endfor %}</div>
+  {% include "main/components/pagination.html" with page=page %}
+{% else %}
+  <div class="card">{% include "main/components/empty_state.html" with title="لا توجد تطابقات" text="عندما يجد المحرك بلاغين متشابهين بدرجة كافية سيظهران هنا للمراجعة." %}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{# Usage: include with match=… is_team=… #}
+<a class="match-card" href="{{ match.get_absolute_url }}" aria-label="مقارنة {{ match.lost_report.reference_number }} مع {{ match.found_report.reference_number }}">
+  <div class="match-side">
+    <div class="match-side__img">
+      {% with img=match.lost_report.cover_image %}
+        {% if img %}<img src="{{ img.get_absolute_url }}" alt="" loading="lazy">{% else %}<div class="placeholder-media"><i data-lucide="{{ match.lost_report.category.icon }}"></i></div>{% endif %}
+      {% endwith %}
+    </div>
+    <div class="match-side__text">
+      <span class="badge badge--lost">مفقود</span>
+      <strong>{{ match.lost_report.title }}</strong>
+      <span class="ref text-xs muted">{{ match.lost_report.reference_number }}</span>
+    </div>
+  </div>
+  <div class="match-link">
+    <span class="match-link__line" aria-hidden="true"></span>
+    {% include "main/components/score_ring.html" with score=match.score size="sm" %}
+  </div>
+  <div class="match-side">
+    <div class="match-side__img">
+      {% if is_team %}
+        {% with img=match.found_report.cover_image %}
+          {% if img %}<img src="{{ img.get_absolute_url }}" alt="" loading="lazy">{% else %}<div class="placeholder-media"><i data-lucide="{{ match.found_report.category.icon }}"></i></div>{% endif %}
+        {% endwith %}
+      {% else %}
+        <div class="locked-media" title="تظهر صورة العنصر بعد التحقق من الملكية"><i data-lucide="lock-keyhole"></i></div>
+      {% endif %}
+    </div>
+    <div class="match-side__text">
+      <span class="badge badge--found">موجود</span>
+      <strong>{% if is_team %}{{ match.found_report.title }}{% else %}{{ match.found_report.category.name }}{% endif %}</strong>
+      <span class="ref text-xs muted">{{ match.found_report.reference_number }}</span>
+    </div>
+  </div>
+  <div class="match-card__foot">
+    <span class="cluster" style="gap:8px">{% status_badge match %}<span class="badge badge--outline">{{ match.level_label }}</span></span>
+    <span class="cluster" style="gap:6px"><i data-lucide="database" class="icon-sm"></i> اكتمال البيانات {{ match.data_completeness|floatformat:0 }}%</span>
+    <span class="cluster" style="gap:6px"><i data-lucide="clock-3" class="icon-sm"></i> {{ match.created_at|timesince }}</span>
+  </div>
+</a>
