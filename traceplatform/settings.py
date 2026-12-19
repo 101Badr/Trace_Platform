@@ -147,6 +147,16 @@ APP_MEDIA_ROOTS = {
     app: (BASE_DIR / _MEDIA_DIR / app) if _MEDIA_DIR else (BASE_DIR / app / "media")
     for app in ("accounts", "reports", "matching")
 }
+# Cloud uploads (django-storages → Cloudflare R2, S3-compatible). Off until all four media values are set,
+# and always off in the test runner. Keys live in .env only — never in code or logs.
+R2_ACCOUNT_ID = os.getenv("R2_ACCOUNT_ID", "")
+R2_ACCESS_KEY_ID = os.getenv("R2_ACCESS_KEY_ID", "")
+R2_SECRET_ACCESS_KEY = os.getenv("R2_SECRET_ACCESS_KEY", "")
+R2_MEDIA_BUCKET = os.getenv("R2_MEDIA_BUCKET", "")    # PRIVATE bucket: report images, proofs, logos, avatars
+R2_PUBLIC_BUCKET = os.getenv("R2_PUBLIC_BUCKET", "")  # PUBLIC bucket: landing videos only
+R2_PUBLIC_URL = os.getenv("R2_PUBLIC_URL", "").rstrip("/")  # e.g. https://pub-xxxx.r2.dev
+_TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+CLOUD_MEDIA = all([R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_MEDIA_BUCKET]) and not _TESTING
 MEDIA_URL = "/media/"
 MEDIA_ROOT = APP_MEDIA_ROOTS["accounts"]  # default storage (unused by the models, kept for Django internals)
 
