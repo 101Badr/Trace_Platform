@@ -1,0 +1,32 @@
+{% extends "main/base.html" %}
+{% block title %}تم إنشاء البلاغ{% endblock %}
+{% block content %}
+<section class="success reveal" aria-labelledby="success-title">
+  <div class="success__badge"><i data-lucide="check-check"></i></div>
+  <h1 id="success-title">تم تسجيل بلاغك بنجاح</h1>
+  <p class="muted mt-2">احتفظ بالرقم المرجعي، ستحتاجه عند المتابعة أو الاستلام.</p>
+  <div class="success__ref"><span class="ref num">{{ report.reference_number }}</span>
+    <button type="button" class="btn btn--ghost btn--icon btn--sm" data-copy="{{ report.reference_number }}" aria-label="نسخ الرقم المرجعي"><i data-lucide="copy" class="icon-sm"></i></button></div>
+
+  {% if new_matches %}
+  <div class="alert alert--success mt-5" style="text-align:start"><i data-lucide="sparkles"></i>
+    <div><strong>وجد محرك المطابقة {{ new_matches }} تطابقاً محتملاً.</strong>
+      <p>سيراجعها فريق المؤسسة قبل أي تواصل. يمكنك متابعة حالتها من صفحة البلاغ.</p></div></div>
+  {% elif new_matches == 0 %}
+  <div class="alert alert--info mt-5" style="text-align:start"><i data-lucide="radar"></i>
+    <div><strong>لا يوجد تطابق حالياً.</strong><p>سيُعاد البحث تلقائياً عند إضافة أي بلاغ مقابل جديد، وسنرسل لك إشعاراً.</p></div></div>
+  {% endif %}
+
+  <div class="next-steps">
+    <div class="card"><span class="icon-box icon-box--sm"><i data-lucide="cpu"></i></span><h2 class="text-md mt-3">مطابقة تلقائية</h2><p class="muted text-sm mt-1">نقارن الفئة واللون والمكان والزمان والوصف.</p></div>
+    <div class="card"><span class="icon-box icon-box--sm"><i data-lucide="user-check"></i></span><h2 class="text-md mt-3">مراجعة بشرية</h2><p class="muted text-sm mt-1">لا يُعتمد أي تطابق دون مراجعة موظف مختص.</p></div>
+    <div class="card"><span class="icon-box icon-box--sm"><i data-lucide="bell-ring"></i></span><h2 class="text-md mt-3">إشعار فوري</h2><p class="muted text-sm mt-1">نخبرك عند وجود تحديث على بلاغك.</p></div>
+  </div>
+
+  <div class="cluster" style="justify-content:center">
+    <a class="btn btn--primary" href="{{ report.get_absolute_url }}"><i data-lucide="file-text" class="icon-sm"></i> عرض البلاغ</a>
+    <a class="btn btn--secondary" href="{% url 'reports:create' %}"><i data-lucide="plus" class="icon-sm"></i> بلاغ آخر</a>
+    <a class="btn btn--ghost" href="{% url 'accounts:dashboard' %}">لوحة التحكم</a>
+  </div>
+</section>
+{% endblock %}

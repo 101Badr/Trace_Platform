@@ -1,0 +1,180 @@
+{% extends "main/base.html" %}
+{% block title %}{% if report %}تعديل البلاغ{% else %}إضافة بلاغ{% endif %}{% endblock %}
+{% block content %}
+<div class="container-narrow" style="max-width:920px">
+  <nav aria-label="مسار التنقل"><ol class="breadcrumbs">
+    <li><a href="{% url 'reports:list' %}">البلاغات</a></li>
+    {% if report %}<li><a href="{{ report.get_absolute_url }}">{{ report.reference_number }}</a></li><li><span aria-current="page">تعديل</span></li>
+    {% else %}<li><span aria-current="page">بلاغ جديد</span></li>{% endif %}
+  </ol></nav>
+  <div class="page-head" style="margin-bottom:var(--space-5)">
+    <div><h1>{% if report %}تعديل البلاغ <span class="ref">{{ report.reference_number }}</span>{% else %}بلاغ جديد{% endif %}</h1>
+      <p>{% if report %}التعديلات المؤثرة على المطابقة تعيد تشغيل المحرك تلقائياً.{% elif show_type_step %}خمس خطوات قصيرة — سنتولى البحث والمطابقة خلف الكواليس.{% else %}بلاغ فقدان في أربع خطوات قصيرة — سنتولى البحث والمطابقة خلف الكواليس.{% endif %}</p></div>
+    <span class="badge badge--outline"><i data-lucide="building-2" class="icon-sm"></i> {{ active_org.name }}</span>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="card no-js" style="padding:var(--space-6)" data-wizard data-loading novalidate>
+    {% csrf_token %}
+    {% if not show_type_step %}<input type="hidden" name="report_type" value="LOST">{% endif %}
+    <ol class="stepper" aria-label="خطوات البلاغ">
+      {% if show_type_step %}<li class="stepper__item" data-step-indicator role="button" tabindex="0"><span class="stepper__bar"></span><span>1. النوع</span></li>{% endif %}
+      <li class="stepper__item" data-step-indicator role="button" tabindex="0"><span class="stepper__bar"></span><span>{{ 2|add:step_shift }}. التفاصيل</span></li>
+      <li class="stepper__item" data-step-indicator role="button" tabindex="0"><span class="stepper__bar"></span><span>{{ 3|add:step_shift }}. المكان والزمان</span></li>
+      <li class="stepper__item" data-step-indicator role="button" tabindex="0"><span class="stepper__bar"></span><span>{{ 4|add:step_shift }}. الصور والخصوصية</span></li>
+      <li class="stepper__item" data-step-indicator role="button" tabindex="0"><span class="stepper__bar"></span><span>{{ 5|add:step_shift }}. المراجعة</span></li>
+    </ol>
+    {% include "main/components/form_errors.html" %}
+
+    {# ---------- Step 1: type (team only; members always report LOST) ---------- #}
+    {% if show_type_step %}
+    <section class="wizard-step" data-step aria-labelledby="s1">
+      <h2 id="s1" class="text-lg mb-4">ما نوع البلاغ؟</h2>
+      {% if report %}
+        <input type="hidden" name="report_type" value="{{ report.report_type }}">
+        <div class="alert alert--info"><i data-lucide="lock"></i><p>نوع البلاغ <strong>{{ report.get_report_type_display }}</strong> ولا يمكن تغييره بعد الإنشاء لأنه يرتبط بالمطابقات والمطالبات.</p></div>
+      {% else %}
+      <div class="type-choice{% if form.report_type.errors %} has-error{% endif %}" role="radiogroup" aria-label="نوع البلاغ">
+        <label class="type-card" data-label="فقدت شيئاً (بلاغ فقدان)">
+          <input type="radio" name="report_type" value="LOST" required {% if form.report_type.value == "LOST" %}checked{% endif %}>
+          <span class="type-card__check"><i data-lucide="check" class="icon-sm"></i></span>
+          <span class="type-card__media d-block"><img src="{% asset 'main/images/scenes/person-phone-report.webp' %}" alt="" loading="lazy"></span>
+          <span class="type-card__body"><span class="icon-box icon-box--danger"><i data-lucide="search-x"></i></span><span><h3>فقدت شيئاً</h3><span class="muted text-sm">سجّل ما فقدته وسنبحث عنه بين الموجودات.</span></span></span>
+        </label>
+        <label class="type-card" data-label="عثرت على شيء (بلاغ عثور)">
+          <input type="radio" name="report_type" value="FOUND" required {% if form.report_type.value == "FOUND" %}checked{% endif %}>
+          <span class="type-card__check"><i data-lucide="check" class="icon-sm"></i></span>
+          <span class="type-card__media d-block"><img src="{% asset 'main/images/scenes/staff-registering.webp' %}" alt="" loading="lazy"></span>
+          <span class="type-card__body"><span class="icon-box icon-box--success"><i data-lucide="package-search"></i></span><span><h3>عثرت على شيء</h3><span class="muted text-sm">سجّل عنصراً وجدته ليصل إلى صاحبه.</span></span></span>
+        </label>
+      </div>
+      {% for error in form.report_type.errors %}<p class="field__error mt-2">{{ error }}</p>{% endfor %}
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {# ---------- Step 2: item details ---------- #}
+    <section class="wizard-step" data-step aria-labelledby="s2">
+      <h2 id="s2" class="text-lg mb-4">تفاصيل العنصر</h2>
+      <div class="field{% if form.category.errors %} has-error{% endif %}">
+        <span class="field__label" id="cat-label">الفئة<span class="req">*</span></span>
+        <div class="option-grid" role="radiogroup" aria-labelledby="cat-label">
+          {% for category in categories %}
+          <label class="option-tile" data-label="{{ category.name }}">
+            <input type="radio" name="category" value="{{ category.pk }}" required {% if form.category.value|stringformat:"s" == category.pk|stringformat:"s" %}checked{% endif %}>
+            <i data-lucide="{{ category.icon }}"></i>{{ category.name }}
+          </label>
+          {% empty %}<p class="muted">لا توجد فئات نشطة. يجب على مدير المؤسسة إضافة فئات أولاً.</p>{% endfor %}
+        </div>
+        {% for error in form.category.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="grid-2 mt-4" style="gap:var(--space-4)">
+        {% include "main/components/field.html" with field=form.title %}
+        {% include "main/components/field.html" with field=form.brand %}
+      </div>
+      <div class="field mt-4{% if form.color.errors %} has-error{% endif %}">
+        <span class="field__label" id="color-label">اللون</span>
+        <div class="chips" role="radiogroup" aria-labelledby="color-label">
+          {% for value, label in form.fields.color.choices %}
+          <label class="chip" data-label="{{ label }}">
+            <input type="radio" name="color" value="{{ value }}" {% if form.color.value|default:'' == value %}checked{% endif %}>
+            {% if value %}<span class="swatch" style="background:{{ color_swatches|get_item:value }}"></span>{% else %}<i data-lucide="help-circle" class="icon-sm"></i>{% endif %}{{ label }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="mt-4">{% include "main/components/field.html" with field=form.description %}</div>
+      {% include "main/components/field.html" with field=form.distinguishing_marks %}
+    </section>
+
+    {# ---------- Step 3: place & time ---------- #}
+    <section class="wizard-step" data-step aria-labelledby="s3">
+      <h2 id="s3" class="text-lg mb-4">أين ومتى؟</h2>
+      <div class="field"><span class="field__label">المؤسسة</span>
+        <div class="input" style="display:flex;align-items:center;gap:8px;background:var(--surface-2)" aria-readonly="true"><i data-lucide="building-2" class="icon-sm"></i>{{ active_org.name }}</div>
+        <p class="field__help">يُحدد من المؤسسة النشطة في حسابك ولا يُرسل من المتصفح. للتبديل استخدم قائمة المؤسسات.</p></div>
+      {% if map_locations %}
+      <div class="site-map mt-4" data-map-select="{{ form.location.id_for_label }}" aria-label="مخطط داخلي اختياري — اختر موقعاً">
+        <svg viewBox="0 0 100 56" role="group">
+          <rect x="3" y="4" width="94" height="48" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width=".4"/>
+          <path d="M3 24 H97 M40 4 V52 M70 24 V52" stroke="var(--border)" stroke-width=".5" fill="none"/>
+          {% for loc in map_locations %}
+          <g class="site-map__pin" data-location="{{ loc.pk }}" tabindex="0" role="button" aria-label="{{ loc.name }}">
+            <circle cx="{{ loc.map_x }}" cy="{% widthratio loc.map_y 100 56 %}" r="2.2"/>
+            <text x="{{ loc.map_x }}" y="{% widthratio loc.map_y 100 56 %}" dy="-3.2" text-anchor="middle">{{ loc.name }}</text>
+          </g>
+          {% endfor %}
+        </svg>
+      </div>
+      {% endif %}
+      <div class="grid-2 mt-4" style="gap:var(--space-4)">
+        {% include "main/components/field.html" with field=form.location %}
+        {% include "main/components/field.html" with field=form.location_details %}
+      </div>
+      <div class="mt-4">{% include "main/components/field.html" with field=form.event_datetime %}</div>
+      {% if form.storage_location %}
+      <div class="grid-2 mt-4" style="gap:var(--space-4)" data-found-only>
+        {% include "main/components/field.html" with field=form.storage_location %}
+        {% include "main/components/field.html" with field=form.received_at %}
+      </div>
+      <p class="field__help mt-2">حقول المخزن تخص بلاغات العثور فقط وتُتجاهل لبلاغات الفقد.</p>
+      {% endif %}
+    </section>
+
+    {# ---------- Step 4: images & private details ---------- #}
+    <section class="wizard-step" data-step aria-labelledby="s4">
+      <h2 id="s4" class="text-lg mb-4">الصور والتفاصيل الخاصة</h2>
+      {% if existing_images %}
+      <div class="mb-4"><span class="field__label">الصور الحالية</span>
+        <div class="previews">{% for img in existing_images %}<div class="preview"><img src="{{ img.get_absolute_url }}" alt="صورة محفوظة {{ forloop.counter }}" loading="lazy">
+          <button type="button" class="preview__remove" form="delete-image-{{ img.pk }}" aria-label="حذف الصورة {{ forloop.counter }}" onclick="this.form && this.form.requestSubmit()"><i data-lucide="trash-2" class="icon-sm"></i></button></div>{% endfor %}</div>
+      </div>
+      {% endif %}
+      <div class="field{% if form.images.errors %} has-error{% endif %}">
+        <span class="field__label">إضافة صور (حتى {{ max_images }})</span>
+        <div class="dropzone" data-dropzone="#image-previews" data-max="{{ max_images }}" data-max-mb="5">
+          <input type="file" name="images" id="id_images" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="images-help">
+          <span class="dropzone__icon"><i data-lucide="image-plus"></i></span>
+          <strong>اسحب الصور هنا أو اضغط للاختيار</strong>
+          <p class="muted text-sm mt-1" id="images-help">JPG أو PNG أو WEBP · حتى 5 ميجابايت للصورة. الصور محمية ولا يراها إلا المخولون.</p>
+        </div>
+        {% for error in form.images.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+        <div class="previews" id="image-previews" aria-live="polite"></div>
+      </div>
+      <div class="secret mt-5">
+        <p class="secret__head"><i data-lucide="lock-keyhole" class="icon-sm"></i> تفاصيل سرية للتحقق من الملكية</p>
+        <p class="text-sm muted mb-3">اكتب معلومة لا يعرفها إلا المالك (محتويات، نقش، آخر أرقام الرقم التسلسلي). لا تظهر للعامة ولا تدخل في حساب درجة التطابق.</p>
+        {% include "main/components/field.html" with field=form.private_details %}
+      </div>
+    </section>
+
+    {# ---------- Step 5: review ---------- #}
+    <section class="wizard-step" data-step aria-labelledby="s5">
+      <h2 id="s5" class="text-lg mb-4">راجع بلاغك قبل الإرسال</h2>
+      <dl class="kv">
+        <dt>النوع</dt>{% if show_type_step %}<dd data-review="report_type">{% if report %}{{ report.get_report_type_display }}{% endif %}</dd>{% else %}<dd>فقدت شيئاً (بلاغ فقدان)</dd>{% endif %}
+        <dt>الفئة</dt><dd data-review="category"></dd>
+        <dt>اسم العنصر</dt><dd data-review="title"></dd>
+        <dt>العلامة التجارية</dt><dd data-review="brand"></dd>
+        <dt>اللون</dt><dd data-review="color"></dd>
+        <dt>الوصف</dt><dd data-review="description"></dd>
+        <dt>الموقع</dt><dd data-review="location"></dd>
+        <dt>تفاصيل المكان</dt><dd data-review="location_details"></dd>
+        <dt>التاريخ والوقت</dt><dd data-review="event_datetime"></dd>
+        <dt>الصور</dt><dd data-review-images>—</dd>
+      </dl>
+      <div class="alert alert--info mt-4"><i data-lucide="cpu"></i><div><strong>ماذا سيحدث بعد الإرسال؟</strong><p>نحفظ البلاغ برقم مرجعي، ثم يقارن محرك المطابقة بياناته مع البلاغات المقابلة داخل مؤسستك فقط، ونخبرك فور ظهور تطابق محتمل.</p></div></div>
+    </section>
+
+    <div class="wizard-nav">
+      <button type="button" class="btn btn--secondary" data-wizard-prev><i data-lucide="arrow-right" class="icon-sm"></i> السابق</button>
+      <span class="num muted text-sm align-self-center" data-step-counter></span>
+      <button type="button" class="btn btn--primary" data-wizard-next>التالي <i data-lucide="arrow-left" class="icon-sm"></i></button>
+      <button type="submit" class="btn btn--primary" data-wizard-submit><i data-lucide="send" class="icon-sm"></i> {% if report %}حفظ التعديلات{% else %}إرسال البلاغ{% endif %}</button>
+    </div>
+  </form>
+
+  {% for img in existing_images %}
+  <form id="delete-image-{{ img.pk }}" method="post" action="{% url 'reports:image_delete' img.pk %}" data-confirm="حذف هذه الصورة نهائياً؟" data-confirm-label="حذف الصورة" hidden>{% csrf_token %}</form>
+  {% endfor %}
+</div>
+{% endblock %}
