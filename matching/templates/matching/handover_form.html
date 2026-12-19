@@ -1,0 +1,33 @@
+{% extends "main/base.html" %}
+{% block title %}توثيق التسليم{% endblock %}
+{% block content %}
+<div class="container-narrow" style="max-width:720px">
+  <nav aria-label="مسار التنقل"><ol class="breadcrumbs">
+    <li><a href="{% url 'matching:claims' %}">المطالبات</a></li>
+    <li><a href="{{ claim.get_absolute_url }}">مطالبة #{{ claim.pk }}</a></li>
+    <li><span aria-current="page">التسليم</span></li>
+  </ol></nav>
+  <form method="post" class="card" style="padding:var(--space-6)" data-loading data-confirm="سيتم توثيق التسليم وإغلاق البلاغين وكل المطالبات المنافسة. هل أنت متأكد؟" data-confirm-label="توثيق التسليم" novalidate>
+    {% csrf_token %}
+    <div class="cluster mb-4" style="gap:12px"><span class="icon-box icon-box--success"><i data-lucide="hand-helping"></i></span>
+      <div><h1 style="font-size:var(--text-xl)">توثيق تسليم العنصر</h1>
+        <p class="muted text-sm">{{ match.found_report.title }} · <span class="ref">{{ match.found_report.reference_number }}</span></p></div></div>
+    <dl class="kv mb-4">
+      <dt>صاحب المطالبة</dt><dd>{{ claim.claimant|display_name }}</dd>
+      <dt>مكان التخزين</dt><dd>{{ match.found_report.storage_location|default:"—" }}</dd>
+    </dl>
+    {% include "main/components/form_errors.html" %}
+    <div class="stack">
+      {% include "main/components/field.html" with field=form.recipient_name %}
+      {% include "main/components/field.html" with field=form.handover_datetime %}
+      {% include "main/components/check.html" with field=form.identity_checked %}
+      {% include "main/components/field.html" with field=form.notes %}
+    </div>
+    <div class="alert alert--info mt-4"><i data-lucide="info"></i><p>التسليم عملية ذرية: تُحدّث حالة البلاغين إلى «تم التسليم»، وتُغلق التطابقات والمطالبات الأخرى على العنصر نفسه، ولا يمكن تسليم العنصر مرتين.</p></div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary"><i data-lucide="check-check" class="icon-sm"></i> تأكيد التسليم</button>
+      <a class="btn btn--secondary" href="{{ claim.get_absolute_url }}">إلغاء</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "main/base.html" %}
+{% block title %}المطالبات{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{% if is_team %}مطالبات الملكية{% else %}مطالباتي{% endif %}</h1>
+    <p>{% if is_team %}طلبات إثبات الملكية التي تنتظر التحقق أو التسليم.{% else %}حالة كل مطالبة قدمتها على عنصر موجود.{% endif %}</p></div>
+</div>
+<div class="toolbar">
+  <div class="segmented" aria-label="تصفية حسب الحالة" style="flex-wrap:wrap">
+    {% if is_team %}<a href="?status=open" class="{% if status == 'open' %}is-active{% endif %}">تحتاج إجراء</a>{% endif %}
+    <a href="?status=all" class="{% if status == 'all' or not status %}is-active{% endif %}">الكل</a>
+    {% for value, label in statuses %}<a href="?status={{ value }}" class="{% if status == value %}is-active{% endif %}">{{ label }}</a>{% endfor %}
+  </div>
+</div>
+{% if page.object_list %}
+<div class="table-wrap">
+  <table class="table table--stack">
+    <caption class="sr-only">المطالبات</caption>
+    <thead><tr><th scope="col">العنصر</th>{% if is_team %}<th scope="col">المطالب</th>{% endif %}<th scope="col">تاريخ التقديم</th><th scope="col">المراجع</th><th scope="col">الحالة</th></tr></thead>
+    <tbody>
+    {% for claim in page.object_list %}
+      <tr>
+        <td class="cell-main"><a class="cell-item" href="{{ claim.get_absolute_url }}"><span class="thumb icon-box"><i data-lucide="{{ claim.match.lost_report.category.icon }}" class="icon-sm"></i></span>
+          <span><strong>{{ claim.match.lost_report.title }}</strong><span class="ref text-xs muted">{{ claim.match.found_report.reference_number }}</span></span></a></td>
+        {% if is_team %}<td data-label="المطالب">{{ claim.claimant|display_name }}</td>{% endif %}
+        <td data-label="تاريخ التقديم"><time datetime="{{ claim.submitted_at|date:'c' }}">{{ claim.submitted_at|date:"j M Y" }}</time></td>
+        <td data-label="المراجع">{{ claim.reviewed_by|display_name:"—" }}</td>
+        <td data-label="الحالة">{% status_badge claim %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "main/components/pagination.html" with page=page %}
+{% else %}
+<div class="card">{% include "main/components/empty_state.html" with title="لا توجد مطالبات" text="تظهر المطالبات هنا بعد تقديمها من صفحة مقارنة التطابق." %}</div>
+{% endif %}
+{% endblock %}

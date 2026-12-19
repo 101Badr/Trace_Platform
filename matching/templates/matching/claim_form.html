@@ -1,0 +1,30 @@
+{% extends "main/base.html" %}
+{% block title %}{% if claim %}تعديل المطالبة{% else %}مطالبة ملكية{% endif %}{% endblock %}
+{% block content %}
+<div class="container-narrow" style="max-width:760px">
+  <nav aria-label="مسار التنقل"><ol class="breadcrumbs">
+    <li><a href="{% url 'matching:list' %}">التطابقات</a></li>
+    <li><a href="{{ match.get_absolute_url }}">مقارنة #{{ match.pk }}</a></li>
+    <li><span aria-current="page">{% if claim %}تعديل المطالبة{% else %}مطالبة ملكية{% endif %}</span></li>
+  </ol></nav>
+  <form method="post" enctype="multipart/form-data" class="card" style="padding:var(--space-6)" data-loading novalidate>
+    {% csrf_token %}
+    <div class="cluster mb-2" style="gap:12px"><span class="icon-box"><i data-lucide="file-check-2"></i></span>
+      <div><h1 style="font-size:var(--text-xl)">{% if claim %}تعديل مطالبة الملكية{% else %}إثبات ملكية العنصر{% endif %}</h1>
+        <p class="muted text-sm">البلاغ المفقود <span class="ref">{{ match.lost_report.reference_number }}</span> ↔ العنصر <span class="ref">{{ match.found_report.reference_number }}</span></p></div></div>
+    {% if not is_owner %}<div class="alert alert--info mt-3"><i data-lucide="info"></i><p>تسجّل هذه المطالبة نيابة عن صاحب البلاغ ({{ match.lost_report.reporter|display_name }})، وستُنسب إليه.</p></div>{% endif %}
+    <div class="alert alert--warning mt-4"><i data-lucide="shield-alert"></i><div><strong>لماذا نسأل؟</strong><p>لا نعرض صور العنصر أو تفاصيله قبل التحقق، حتى لا يدّعي أحد ملكية ما ليس له. اذكر تفاصيل لا يعرفها إلا المالك.</p></div></div>
+    {% include "main/components/form_errors.html" %}
+    <div class="stack mt-4">
+      {% include "main/components/field.html" with field=form.ownership_description %}
+      <div class="secret">{% include "main/components/field.html" with field=form.hidden_details %}</div>
+      {% include "main/components/field.html" with field=form.proof_file %}
+      {% if claim and claim.proof_file %}<p class="field__help"><i data-lucide="paperclip" class="icon-sm"></i> يوجد إثبات مرفوع سابقاً. رفع ملف جديد يستبدله.</p>{% endif %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary"><i data-lucide="send" class="icon-sm"></i> {% if claim %}حفظ وإعادة الإرسال{% else %}إرسال المطالبة{% endif %}</button>
+      <a class="btn btn--secondary" href="{% if claim %}{{ claim.get_absolute_url }}{% else %}{{ match.get_absolute_url }}{% endif %}">إلغاء</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

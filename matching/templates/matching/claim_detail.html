@@ -1,0 +1,119 @@
+{% extends "main/base.html" %}
+{% block title %}مطالبة #{{ claim.pk }}{% endblock %}
+{% block content %}
+<nav aria-label="مسار التنقل"><ol class="breadcrumbs">
+  <li><a href="{% url 'matching:claims' %}">المطالبات</a></li>
+  <li><span aria-current="page">مطالبة #{{ claim.pk }}</span></li>
+</ol></nav>
+
+<div class="page-head">
+  <div>
+    <div class="cluster mb-2" style="gap:8px">{% status_badge claim %}</div>
+    <h1>مطالبة ملكية: {{ match.lost_report.title }}</h1>
+    <p>قدّمها {{ claim.claimant|display_name }} · <time datetime="{{ claim.submitted_at|date:'c' }}">{{ claim.submitted_at|date:"j M Y، H:i" }}</time></p>
+  </div>
+  <div class="cluster">
+    <a class="btn btn--secondary" href="{{ match.get_absolute_url }}"><i data-lucide="git-compare-arrows" class="icon-sm"></i> المقارنة</a>
+    {% if can_edit %}<a class="btn btn--secondary" href="{% url 'matching:claim_update' claim.pk %}"><i data-lucide="pencil" class="icon-sm"></i> تعديل المطالبة</a>{% endif %}
+    {% if can_handover %}<a class="btn btn--primary" href="{% url 'matching:handover_create' claim.pk %}"><i data-lucide="hand-helping" class="icon-sm"></i> توثيق التسليم</a>{% endif %}
+  </div>
+</div>
+
+{% if claim.status == "NEEDS_INFO" and claim.decision_reason %}
+<div class="alert alert--info mb-4"><i data-lucide="message-circle-question"></i><div><strong>مطلوب معلومات إضافية</strong><p>{{ claim.decision_reason }}</p>{% if can_edit %}<p class="mt-2"><a class="link" href="{% url 'matching:claim_update' claim.pk %}">حدّث المطالبة بالمعلومات المطلوبة</a></p>{% endif %}</div></div>
+{% elif claim.status == "REJECTED" %}
+<div class="alert alert--danger mb-4"><i data-lucide="x-circle"></i><div><strong>رُفضت المطالبة</strong>{% if claim.decision_reason %}<p>{{ claim.decision_reason }}</p>{% endif %}</div></div>
+{% elif claim.status == "APPROVED" %}
+<div class="alert alert--success mb-4"><i data-lucide="badge-check"></i><div><strong>تم اعتماد الملكية</strong><p>{% if is_team %}يمكن الآن توثيق التسليم بعد التحقق من هوية المستلم.{% else %}راجع مكتب المفقودات مع إثبات الهوية لاستلام العنصر.{% endif %}</p></div></div>
+{% elif claim.status == "COMPLETED" %}
+<div class="alert alert--success mb-4"><i data-lucide="check-check"></i><div><strong>تم التسليم</strong><p>أُغلقت هذه القضية بنجاح.</p></div></div>
+{% endif %}
+
+<div class="dash-grid">
+  <div class="stack-lg">
+    <section class="card" aria-labelledby="claim-title">
+      <div class="card__head"><h2 id="claim-title" class="card__title">ما قدّمه المطالب</h2></div>
+      <dl class="kv">
+        <dt>وصف إثبات الملكية</dt><dd style="white-space:pre-line">{{ claim.ownership_description }}</dd>
+        {% if claim.proof_file %}<dt>الإثبات المرفق</dt><dd><a class="link" href="{% url 'matching:claim_proof' claim.pk %}" target="_blank" rel="noopener"><i data-lucide="paperclip" class="icon-sm"></i> عرض الملف المحمي</a></dd>{% endif %}
+      </dl>
+      {% if claim.hidden_details %}
+      <div class="secret mt-4"><p class="secret__head"><i data-lucide="lock-keyhole" class="icon-sm"></i> تفاصيل غير منشورة قدمها المطالب</p><p class="text-sm" style="white-space:pre-line">{{ claim.hidden_details }}</p></div>
+      {% endif %}
+    </section>
+
+    {% if is_team %}
+    <section class="card" aria-labelledby="compare-ref-title">
+      <div class="card__head"><h2 id="compare-ref-title" class="card__title">قارن مع بيانات العنصر</h2></div>
+      <div class="grid-2" style="gap:var(--space-4)">
+        <div><p class="text-xs muted mb-2">بلاغ الفقد <span class="ref">{{ match.lost_report.reference_number }}</span></p>
+          <dl class="kv"><dt>الوصف</dt><dd>{{ match.lost_report.description|truncatewords:30 }}</dd><dt>العلامات</dt><dd>{{ match.lost_report.distinguishing_marks|default:"—" }}</dd></dl></div>
+        <div><p class="text-xs muted mb-2">بلاغ العثور <span class="ref">{{ match.found_report.reference_number }}</span></p>
+          <dl class="kv"><dt>الوصف</dt><dd>{{ match.found_report.description|truncatewords:30 }}</dd><dt>العلامات</dt><dd>{{ match.found_report.distinguishing_marks|default:"—" }}</dd></dl></div>
+      </div>
+      {% if can_view_private and match.found_report.private_details %}
+      <div class="secret mt-4"><p class="secret__head"><i data-lucide="lock-keyhole" class="icon-sm"></i> ملاحظات سرية مسجلة على الموجود</p><p class="text-sm">{{ match.found_report.private_details }}</p></div>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if verification %}
+    <section class="card" aria-labelledby="verification-title">
+      <div class="card__head"><h2 id="verification-title" class="card__title">نتيجة التحقق</h2>
+        <span class="badge {% if verification.is_approved %}badge--success{% else %}badge--danger{% endif %}">{% if verification.is_approved %}معتمد{% else %}غير معتمد{% endif %}</span></div>
+      <ul class="stack text-sm" style="gap:8px">
+        {% for key, label in checklist.items %}<li class="cluster" style="gap:8px;flex-wrap:nowrap">{% if verification.checklist_results|get_item:key %}<i data-lucide="check-circle-2" class="icon-sm" style="color:var(--success)"></i>{% else %}<i data-lucide="circle" class="icon-sm muted"></i>{% endif %}{{ label }}</li>{% endfor %}
+      </ul>
+      {% if verification.verification_notes %}<p class="text-sm mt-3"><strong>ملاحظات:</strong> {{ verification.verification_notes }}</p>{% endif %}
+      <p class="text-xs muted mt-2">{{ verification.reviewer|display_name }} · {{ verification.verified_at|date:"j M Y، H:i" }}</p>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="stack-lg" aria-label="القرار والتسليم">
+    {% if can_decide and decision_form %}
+    <section class="card side-panel" aria-labelledby="decide-title">
+      <div class="card__head"><h2 id="decide-title" class="card__title"><i data-lucide="gavel" class="icon-sm"></i> قرار التحقق</h2></div>
+      <form method="post" action="{% url 'matching:claim_decide' claim.pk %}" class="stack" style="gap:var(--space-3)" data-loading>
+        {% csrf_token %}
+        <fieldset class="stack" style="gap:8px"><legend class="field__label">قائمة التحقق (إلزامية للاعتماد)</legend>
+          {% for key, label in checklist.items %}
+          <label class="check"><input type="checkbox" name="check_{{ key }}"> <span>{{ label }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <fieldset class="stack" style="gap:8px"><legend class="field__label">القرار</legend>
+          {% for value, label in decision_form.fields.decision.choices %}
+          <label class="check"><input type="radio" name="decision" value="{{ value }}" required> <span>{{ label }}</span></label>
+          {% endfor %}
+        </fieldset>
+        {% include "main/components/field.html" with field=decision_form.notes %}
+        <button type="submit" class="btn btn--primary btn--block"><i data-lucide="check" class="icon-sm"></i> حفظ القرار</button>
+      </form>
+    </section>
+    {% endif %}
+
+    {% if handover %}
+    <section class="card" aria-labelledby="handover-title">
+      <div class="card__head"><h2 id="handover-title" class="card__title"><i data-lucide="hand-helping" class="icon-sm"></i> بيانات التسليم</h2></div>
+      <dl class="kv">
+        <dt>المستلم</dt><dd>{{ handover.recipient_name }}</dd>
+        <dt>التاريخ</dt><dd>{{ handover.handover_datetime|date:"j M Y، H:i" }}</dd>
+        <dt>التحقق من الهوية</dt><dd>{% if handover.identity_checked %}نعم{% else %}لا{% endif %}</dd>
+        <dt>الموظف</dt><dd>{{ handover.handed_over_by|display_name }}</dd>
+        {% if handover.notes %}<dt>ملاحظات</dt><dd>{{ handover.notes }}</dd>{% endif %}
+      </dl>
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">مراحل المطالبة</h2></div>
+      <ol class="stack text-sm" style="gap:10px">
+        <li class="cluster" style="gap:8px"><i data-lucide="check-circle-2" class="icon-sm" style="color:var(--success)"></i>تم التقديم</li>
+        <li class="cluster" style="gap:8px">{% if claim.status != "PENDING" %}<i data-lucide="check-circle-2" class="icon-sm" style="color:var(--success)"></i>{% else %}<i data-lucide="circle-dashed" class="icon-sm"></i>{% endif %}المراجعة</li>
+        <li class="cluster" style="gap:8px">{% if claim.status == "APPROVED" or claim.status == "COMPLETED" %}<i data-lucide="check-circle-2" class="icon-sm" style="color:var(--success)"></i>{% else %}<i data-lucide="circle-dashed" class="icon-sm"></i>{% endif %}اعتماد الملكية</li>
+        <li class="cluster" style="gap:8px">{% if claim.status == "COMPLETED" %}<i data-lucide="check-circle-2" class="icon-sm" style="color:var(--success)"></i>{% else %}<i data-lucide="circle-dashed" class="icon-sm"></i>{% endif %}التسليم</li>
+      </ol>
+    </section>
+  </aside>
+</div>
+{% endblock %}
