@@ -237,3 +237,15 @@ media/
 # Python temp files
 *.pyo
 *.tmp
+
+# TRACE local-only files (must never be committed)
+*.sqlite3
+/staticfiles/
+/accounts/media/
+/reports/media/
+/matching/media/
+.claude/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
