@@ -1,0 +1,51 @@
+{% extends "main/base.html" %}
+{% block title %}التحليلات{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>التحليلات</h1><p>أرقام محسوبة مباشرة من بيانات «{{ active_org.name }}» — {{ period_label }}.</p></div>
+  <div class="cluster">
+    <form method="get" class="segmented" aria-label="الفترة الزمنية">
+      {% for key, value in periods.items %}<button type="submit" name="period" value="{{ key }}" class="{% if period == key %}is-active{% endif %}" aria-pressed="{% if period == key %}true{% else %}false{% endif %}">{{ value.0 }}</button>{% endfor %}
+    </form>
+    {% if can_export %}<a class="btn btn--secondary" href="{% url 'matching:analytics_export' %}?period={{ period }}"><i data-lucide="download" class="icon-sm"></i> تصدير CSV</a>{% endif %}
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat__top"><span class="icon-box icon-box--sm"><i data-lucide="files"></i></span>البلاغات</div><p class="stat__value num">{{ metrics.reports.total }}</p><p class="stat__hint"><span class="num">{{ metrics.reports.lost }}</span> فقد · <span class="num">{{ metrics.reports.found }}</span> عثور</p></div>
+  <div class="stat stat--accent"><div class="stat__top"><span class="icon-box icon-box--sm icon-box--solid"><i data-lucide="sparkles"></i></span>التطابقات</div><p class="stat__value num">{{ metrics.matches.total }}</p><p class="stat__hint"><span class="num">{{ metrics.matches.pending }}</span> بانتظار المراجعة · متوسط <span class="num">{{ metrics.matches.avg_score|default:0|floatformat:0 }}%</span></p></div>
+  <div class="stat"><div class="stat__top"><span class="icon-box icon-box--sm icon-box--success"><i data-lucide="hand-helping"></i></span>نسبة الاسترجاع</div><p class="stat__value num">{{ metrics.recovery_rate }}%</p><p class="stat__hint">من بلاغات الفقد · <span class="num">{{ metrics.handovers }}</span> تسليم</p></div>
+  <div class="stat"><div class="stat__top"><span class="icon-box icon-box--sm icon-box--warning"><i data-lucide="timer"></i></span>متوسط مدة الاسترجاع</div><p class="stat__value num">{% if metrics.avg_recovery_days is not None %}{{ metrics.avg_recovery_days }} <span class="text-sm">يوم</span>{% else %}—{% endif %}</p><p class="stat__hint">من بلاغ الفقد حتى التسليم</p></div>
+</div>
+
+<div class="grid-2 mt-5" style="gap:var(--space-5)">
+  <section class="card span-2" aria-labelledby="trend-title">
+    <div class="card__head"><div><h2 id="trend-title" class="card__title">البلاغات عبر الزمن</h2><p class="card__sub">فقد مقابل عثور</p></div></div>
+    <div class="chart-box"><canvas data-chart="trend" role="img" aria-label="رسم بياني لعدد البلاغات عبر الزمن"></canvas></div>
+  </section>
+  <section class="card" aria-labelledby="cat-title">
+    <div class="card__head"><h2 id="cat-title" class="card__title">أكثر الفئات</h2></div>
+    {% if categories %}<div class="chart-box"><canvas data-chart="categories" role="img" aria-label="رسم بياني للفئات"></canvas></div>
+    {% else %}<p class="muted text-sm">لا توجد بيانات في هذه الفترة.</p>{% endif %}
+  </section>
+  <section class="card" aria-labelledby="status-title">
+    <div class="card__head"><h2 id="status-title" class="card__title">توزيع الحالات</h2></div>
+    <div class="chart-box chart-box--sm"><canvas data-chart="statuses" role="img" aria-label="رسم بياني لحالات البلاغات"></canvas></div>
+  </section>
+  <section class="card span-2" aria-labelledby="loc-title">
+    <div class="card__head"><h2 id="loc-title" class="card__title">أكثر المواقع تكراراً</h2></div>
+    {% if locations %}<div class="chart-box"><canvas data-chart="locations" role="img" aria-label="رسم بياني للمواقع"></canvas></div>
+    {% else %}<p class="muted text-sm">لا توجد بيانات مواقع في هذه الفترة.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card mt-5" aria-labelledby="claims-stats-title">
+  <div class="card__head"><h2 id="claims-stats-title" class="card__title">المطالبات</h2></div>
+  <dl class="kv">
+    <dt>قيد المراجعة</dt><dd class="num">{{ metrics.claims.pending }}</dd>
+    <dt>معتمدة</dt><dd class="num">{{ metrics.claims.approved }}</dd>
+    <dt>مرفوضة</dt><dd class="num">{{ metrics.claims.rejected }}</dd>
+  </dl>
+</section>
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}

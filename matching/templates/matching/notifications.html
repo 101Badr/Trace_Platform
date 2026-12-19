@@ -1,0 +1,30 @@
+{% extends "main/base.html" %}
+{% block title %}الإشعارات{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>الإشعارات</h1><p>تحديثات بلاغاتك ومطالباتك داخل «{{ active_org.name }}».</p></div>
+  {% if unread_notifications %}
+  <form method="post" action="{% url 'matching:notification_read_all' %}">{% csrf_token %}
+    <button class="btn btn--secondary" type="submit"><i data-lucide="check-check" class="icon-sm"></i> تحديد الكل كمقروء</button></form>
+  {% endif %}
+</div>
+{% if page.object_list %}
+<ul class="card card--flush notif-list" role="list">
+  {% for n in page.object_list %}
+  <li class="notif{% if not n.is_read %} is-unread{% endif %}">
+    <span class="icon-box icon-box--sm"><i data-lucide="{% if n.is_read %}bell{% else %}bell-dot{% endif %}"></i></span>
+    <div class="notif__body">
+      <p class="notif__title">{{ n.title }}{% if not n.is_read %} <span class="badge badge--accent">جديد</span>{% endif %}</p>
+      <p class="text-sm muted">{{ n.message }}</p>
+      <p class="text-xs muted mt-1"><time datetime="{{ n.created_at|date:'c' }}">{{ n.created_at|timesince }}</time></p>
+    </div>
+    <form method="post" action="{% url 'matching:notification_read' n.pk %}">{% csrf_token %}
+      <button class="btn btn--ghost btn--sm" type="submit">{% if n.link %}فتح <i data-lucide="arrow-left" class="icon-sm"></i>{% else %}تحديد كمقروء{% endif %}</button></form>
+  </li>
+  {% endfor %}
+</ul>
+{% include "main/components/pagination.html" with page=page %}
+{% else %}
+<div class="card">{% include "main/components/empty_state.html" with title="لا توجد إشعارات" text="سنخبرك هنا عند ظهور تطابق أو تحديث على مطالبتك." %}</div>
+{% endif %}
+{% endblock %}

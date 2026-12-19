@@ -1,0 +1,23 @@
+{% extends "main/base.html" %}
+{% block title %}سجل النشاط{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>سجل النشاط</h1><p>كل الإجراءات المهمة في المؤسسة، للمراجعة والمساءلة. السجل للقراءة فقط.</p></div>
+</div>
+<form method="get" class="toolbar" aria-label="تصفية السجل">
+  <div class="field" style="min-width:240px;margin:0">
+    <label class="field__label" for="action-filter">نوع الإجراء</label>
+    <select id="action-filter" name="action" class="select" onchange="this.form.submit()">
+      <option value="">كل الإجراءات</option>
+      {% for value, label in actions %}<option value="{{ value }}"{% if action == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <noscript><button class="btn btn--secondary btn--sm" type="submit">تطبيق</button></noscript>
+</form>
+{% if page.object_list %}
+<section class="card">{% include "main/components/timeline.html" with entries=page.object_list %}</section>
+{% include "main/components/pagination.html" with page=page %}
+{% else %}
+<div class="card">{% include "main/components/empty_state.html" with title="لا يوجد نشاط" text="ستظهر هنا عمليات إنشاء البلاغات والمطابقة والتحقق والتسليم." %}</div>
+{% endif %}
+{% endblock %}
