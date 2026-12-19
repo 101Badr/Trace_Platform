@@ -1,0 +1,102 @@
+{% extends "main/base.html" %}
+{% block title %}نظرة عامة{% endblock %}
+{% block content %}
+<section class="welcome">
+  {% include "accounts/includes/welcome_art.html" %}
+  <div style="position:relative;z-index:1">
+    <p class="eyebrow">{{ active_org.get_organization_type_display }} · {{ active_membership.get_role_display }}</p>
+    <h1 class="mt-1">مرحباً، {{ user.first_name|default:user.username }} 👋</h1>
+    <p>إليك ملخص نشاط «{{ active_org.name }}» اليوم.</p>
+  </div>
+  <div class="welcome__actions">
+    {% if nav.add_report %}<a class="btn btn--primary" href="{% url 'reports:create' %}?type=FOUND"><i data-lucide="package-plus" class="icon-sm"></i> تسجيل عنصر موجود</a>{% endif %}
+    {% if nav.matches %}<a class="btn btn--secondary" href="{% url 'matching:list' %}"><i data-lucide="git-compare-arrows" class="icon-sm"></i> مراجعة المطابقات</a>{% endif %}
+  </div>
+</section>
+
+<section class="stats" aria-label="إحصائيات المؤسسة">
+  <div class="stat stat--accent"><div class="stat__top">البلاغات المفتوحة <span class="icon-box icon-box--sm"><i data-lucide="folder-open" class="icon-sm"></i></span></div><p class="stat__value">{{ metrics.reports.open }}</p><p class="stat__hint">من {{ metrics.reports.total }} بلاغاً</p></div>
+  <div class="stat"><div class="stat__top">المفقودات <span class="icon-box icon-box--sm icon-box--danger"><i data-lucide="search-x" class="icon-sm"></i></span></div><p class="stat__value">{{ metrics.reports.lost }}</p><p class="stat__hint">بلاغ فقدان</p></div>
+  <div class="stat"><div class="stat__top">الموجودات <span class="icon-box icon-box--sm icon-box--success"><i data-lucide="package-search" class="icon-sm"></i></span></div><p class="stat__value">{{ metrics.reports.found }}</p><p class="stat__hint">بلاغ عثور</p></div>
+  <div class="stat"><div class="stat__top">المطابقات المحتملة <span class="icon-box icon-box--sm"><i data-lucide="link-2" class="icon-sm"></i></span></div><p class="stat__value">{{ metrics.matches.pending }}</p><p class="stat__hint">تحتاج مراجعة</p></div>
+  <div class="stat"><div class="stat__top">مطالبات قيد التحقق <span class="icon-box icon-box--sm icon-box--warning"><i data-lucide="hourglass" class="icon-sm"></i></span></div><p class="stat__value">{{ metrics.claims.pending }}</p><p class="stat__hint">بانتظار قرار</p></div>
+  <div class="stat"><div class="stat__top">العناصر المسترجعة <span class="icon-box icon-box--sm icon-box--info"><i data-lucide="package-check" class="icon-sm"></i></span></div><p class="stat__value">{{ metrics.handovers }}</p><p class="stat__hint">تسليم موثق</p></div>
+</section>
+
+<section class="quick mt-5" aria-label="إجراءات سريعة">
+  {% if nav.add_report %}
+  <a class="quick__item" href="{% url 'reports:create' %}?type=LOST"><span class="icon-box icon-box--danger"><i data-lucide="search-x"></i></span>فقدت شيئاً<span>تسجيل بلاغ فقدان نيابة عن زائر</span></a>
+  <a class="quick__item" href="{% url 'reports:create' %}?type=FOUND"><span class="icon-box icon-box--success"><i data-lucide="package-plus"></i></span>عثرت على شيء<span>إضافة عنصر إلى المخزن</span></a>
+  {% endif %}
+  {% if nav.matches %}<a class="quick__item" href="{% url 'matching:list' %}"><span class="icon-box"><i data-lucide="git-compare-arrows"></i></span>مراجعة المطابقات<span>{{ metrics.matches.pending }} بانتظار المراجعة</span></a>{% endif %}
+  {% if nav.claims %}<a class="quick__item" href="{% url 'matching:claims' %}"><span class="icon-box icon-box--warning"><i data-lucide="hand-helping"></i></span>متابعة المطالبات<span>{{ metrics.claims.pending }} مطالبة مفتوحة</span></a>{% endif %}
+</section>
+
+<div class="dash-grid">
+  <div class="stack-lg" style="min-width:0">
+    <section class="card" aria-labelledby="smart-title">
+      <div class="card__head">
+        <div><h2 id="smart-title" class="card__title"><i data-lucide="sparkles" class="icon-sm"></i> المطابقة الذكية</h2><p class="card__sub">أعلى 5 مطابقات تحتاج مراجعة (الأعلى تشابهاً ثم الأقدم).</p></div>
+        {% if nav.matches %}<a class="link text-sm" href="{% url 'matching:list' %}">عرض الكل <i data-lucide="arrow-left" class="icon-sm"></i></a>{% endif %}
+      </div>
+      <div class="stack">
+        {% for match in review_queue %}
+          {% include "matching/components/match_card.html" with match=match is_team=True %}
+        {% empty %}
+          {% include "main/components/empty_state.html" with title="لا توجد مطابقات بانتظار المراجعة" text="عند تسجيل بلاغات متشابهة سيقترح المحرك المطابقات هنا تلقائياً." %}
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="trend-title">
+      <div class="card__head"><h2 id="trend-title" class="card__title"><i data-lucide="activity" class="icon-sm"></i> اتجاه البلاغات خلال 30 يوماً</h2>
+        {% if nav.analytics %}<a class="link text-sm" href="{% url 'matching:analytics' %}">التحليلات</a>{% endif %}</div>
+      <div class="chart-box"><canvas data-chart="trend" role="img" aria-label="رسم بياني لعدد بلاغات الفقد والعثور يومياً"></canvas></div>
+    </section>
+  </div>
+
+  <div class="stack-lg" style="min-width:0">
+    <section class="card" aria-labelledby="rate-title">
+      <h2 id="rate-title" class="card__title mb-3"><i data-lucide="target" class="icon-sm"></i> معدل الاسترجاع</h2>
+      <div class="rate">
+        {% include "main/components/score_ring.html" with score=metrics.recovery_rate caption="استرجاع" %}
+        <div class="rate__list">
+          <div><span class="muted">مفقودات أعيدت</span><strong class="num">{{ metrics.reports.lost_returned }} / {{ metrics.reports.lost }}</strong></div>
+          <div><span class="muted">متوسط مدة الاسترجاع</span><strong class="num">{% if metrics.avg_recovery_hours is not None %}{% if metrics.avg_recovery_hours < 48 %}{{ metrics.avg_recovery_hours }} ساعة{% else %}{{ metrics.avg_recovery_days }} يوم{% endif %}{% else %}—{% endif %}</strong></div>
+          <div><span class="muted">مطالبات مقبولة</span><strong class="num">{{ metrics.claims.approved }}</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="cat-title">
+      <h2 id="cat-title" class="card__title mb-3"><i data-lucide="tags" class="icon-sm"></i> أكثر الفئات وروداً</h2>
+      <div class="rank">
+        {% for cat in categories %}
+          <div class="rank__row">
+            <span class="icon-box icon-box--sm"><i data-lucide="{{ cat.category__icon }}" class="icon-sm"></i></span>
+            <div><div class="between text-sm"><span>{{ cat.category__name }}</span><span class="num muted">{{ cat.total }}</span></div>
+              {% widthratio cat.total categories.0.total 100 as pct %}{% include "main/components/meter.html" with value=pct %}</div>
+          </div>
+        {% empty %}<p class="muted text-sm">لا توجد بلاغات بعد.</p>{% endfor %}
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="claims-title">
+      <div class="card__head"><h2 id="claims-title" class="card__title"><i data-lucide="hand-helping" class="icon-sm"></i> مطالبات بانتظار القرار</h2></div>
+      {% for claim in pending_claims %}
+        <a href="{{ claim.get_absolute_url }}" class="between" style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <span><strong class="d-block text-sm">{{ claim.match.found_report.title }}</strong><span class="text-xs muted">{{ claim.claimant|display_name }} · {{ claim.submitted_at|timesince }}</span></span>
+          {% status_badge claim %}
+        </a>
+      {% empty %}<p class="muted text-sm">لا توجد مطالبات مفتوحة.</p>{% endfor %}
+    </section>
+
+    <section class="card" aria-labelledby="activity-title">
+      <div class="card__head"><h2 id="activity-title" class="card__title"><i data-lucide="history" class="icon-sm"></i> آخر النشاطات</h2>
+        {% if nav.analytics %}<a class="link text-sm" href="{% url 'matching:activity' %}">السجل الكامل</a>{% endif %}</div>
+      {% include "main/components/timeline.html" with entries=activity %}
+    </section>
+  </div>
+</div>
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}

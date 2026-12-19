@@ -1,0 +1,64 @@
+{% extends "main/base.html" %}
+{% block title %}الموظفون{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>الموظفون والأعضاء</h1><p>الأدوار تحدد ما يستطيع كل شخص فعله داخل «{{ active_org.name }}».</p></div>
+  {% if can_manage %}<button type="button" class="btn btn--primary" data-modal-open="invite-modal"><i data-lucide="user-plus" class="icon-sm"></i> دعوة موظف</button>{% endif %}</div>
+
+<div class="segmented mb-4" role="tablist" aria-label="تصفية حسب الدور">
+  <a href="?" class="{% if not role_filter %}is-active{% endif %}">الكل</a>
+  {% for value, label in roles %}<a href="?role={{ value }}" class="{% if role_filter == value %}is-active{% endif %}">{{ label }} <span class="num muted">{{ role_counts|get_item:value|default:0 }}</span></a>{% endfor %}
+</div>
+
+{% if last_link and can_manage %}
+<div class="alert alert--success mb-4"><i data-lucide="link"></i><div><strong>رابط الدعوة الأخيرة</strong>
+  <p class="ltr mono" style="word-break:break-all">{{ last_link }}</p>
+  <button type="button" class="btn btn--soft btn--sm mt-2" data-copy="{{ last_link }}"><i data-lucide="copy" class="icon-sm"></i> نسخ الرابط</button></div></div>
+{% endif %}
+
+<div class="table-wrap">
+  <table class="table table--stack">
+    <thead><tr><th>العضو</th><th>الدور</th><th>الحالة</th><th>تاريخ الانضمام</th>{% if can_manage %}<th><span class="sr-only">إجراءات</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for m in members %}
+      <tr>
+        <td class="cell-main"><div class="cell-item"><span class="avatar">{{ m.user.profile.initials }}</span><span><strong>{{ m.user|display_name }}</strong><span class="muted text-xs ltr">{{ m.user.email }}</span></span></div></td>
+        <td data-label="الدور"><span class="badge badge--accent">{{ m.get_role_display }}</span></td>
+        <td data-label="الحالة">{% if m.is_active %}<span class="badge badge--success">نشط</span>{% else %}<span class="badge badge--muted">موقوف</span>{% endif %}</td>
+        <td data-label="الانضمام">{{ m.created_at|date:"j M Y" }}</td>
+        {% if can_manage %}<td data-label="إجراءات">{% if m.user_id != user.pk %}<a class="btn btn--ghost btn--sm" href="{% url 'accounts:member_update' m.pk %}"><i data-lucide="pencil" class="icon-sm"></i> تعديل</a>{% else %}<span class="muted text-xs">أنت</span>{% endif %}</td>{% endif %}
+      </tr>
+    {% empty %}<tr><td colspan="5">{% include "main/components/empty_state.html" with title="لا يوجد أعضاء بهذا الدور" %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if can_manage and invitations %}
+<section class="card mt-5">
+  <h2 class="card__title mb-3"><i data-lucide="mail" class="icon-sm"></i> دعوات بانتظار القبول</h2>
+  {% for inv in invitations %}
+  <div class="between" style="padding:10px 0;border-bottom:1px solid var(--border)">
+    <span class="text-sm"><span class="badge badge--accent">{{ inv.get_role_display }}</span> {{ inv.email|default:"أي مستخدم يملك الرابط" }} · تنتهي {{ inv.expires_at|date:"j M" }}</span>
+    <span class="cluster">
+      <button type="button" class="btn btn--ghost btn--sm" data-copy="{{ request.scheme }}://{{ request.get_host }}{{ inv.get_absolute_url }}"><i data-lucide="copy" class="icon-sm"></i> نسخ</button>
+      <form method="post" action="{% url 'accounts:invitation_revoke' inv.pk %}" data-confirm="إلغاء هذه الدعوة؟" data-confirm-label="إلغاء الدعوة">{% csrf_token %}<button class="btn btn--danger-soft btn--sm" type="submit">إلغاء</button></form>
+    </span>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block modals %}
+{% if can_manage %}
+<div class="modal" id="invite-modal" role="dialog" aria-modal="true" aria-labelledby="invite-title" aria-hidden="true">
+  <form method="post" action="{% url 'accounts:invitation_create' %}" class="modal__dialog" novalidate>
+    {% csrf_token %}
+    <h2 id="invite-title" class="text-lg">دعوة موظف جديد</h2>
+    <p class="muted text-sm mt-2 mb-4">يُنشأ رابط صالح لمدة 7 أيام ولمرة واحدة. أنت من يختار الدور، وليس المدعو.</p>
+    {% include "main/components/field.html" with field=invite_form.role %}
+    {% include "main/components/field.html" with field=invite_form.email %}
+    <div class="modal__actions"><button class="btn btn--primary" type="submit">إنشاء رابط الدعوة</button><button class="btn btn--secondary" type="button" data-modal-close>إلغاء</button></div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

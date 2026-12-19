@@ -1,0 +1,33 @@
+{% extends "main/public_base.html" %}
+{% block title %}إعداد الحساب · مفقود TRACE{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="container" style="padding:var(--space-7) 0">
+  <div class="text-center" style="max-width:640px;margin:0 auto var(--space-6)">
+    <p class="eyebrow">الخطوة التالية</p>
+    <h1 class="mt-2">مرحباً {{ user.first_name|default:user.username }}، كيف ستستخدم مفقود؟</h1>
+    <p class="lead mx-auto mt-3">اختر ما يناسبك. لا يمكن لأي مستخدم منح نفسه دور موظف أو مدير في مؤسسة قائمة — هذه الأدوار تأتي بدعوة من مدير المؤسسة.</p>
+  </div>
+  <div class="onboard-choice">
+    <a class="onboard-card reveal" href="{% url 'accounts:organization_create' %}">
+      <span class="icon-box icon-box--solid"><i data-lucide="building-2"></i></span>
+      <h2>أنشئ مساحة عمل لمؤسستك</h2>
+      <p>للمطارات والجامعات والفنادق… تصبح مدير المؤسسة، ونجهّز لك الفئات والمواقع الأساسية.</p>
+      <span class="link mt-auto">ابدأ الإعداد <i data-lucide="arrow-left" class="icon-sm"></i></span>
+    </a>
+    <a class="onboard-card reveal" data-delay="1" href="{% url 'accounts:join_organization' %}">
+      <span class="icon-box"><i data-lucide="key-round"></i></span>
+      <h2>انضم إلى مؤسسة كعضو</h2>
+      <p>فقدت شيئاً في مطار أو جامعة؟ أدخل رمز الانضمام المعروض في مكتب المفقودات لتسجيل بلاغك ومتابعته.</p>
+      <span class="link mt-auto">لدي رمز انضمام <i data-lucide="arrow-left" class="icon-sm"></i></span>
+    </a>
+  </div>
+  <div class="alert alert--info mt-5"><i data-lucide="mail"></i><div><strong>هل أنت موظف؟</strong><p>اطلب من مدير مؤسستك رابط دعوة. فتح الرابط بعد تسجيل الدخول يضيفك بالدور المحدد مباشرة.</p></div></div>
+  {% if has_membership %}<p class="text-center mt-4"><a class="link" href="{% url 'accounts:dashboard' %}">العودة إلى لوحة التحكم</a></p>{% endif %}
+  <form method="post" action="{% url 'accounts:logout' %}" class="text-center mt-4">
+    {% csrf_token %}
+    <span class="muted text-sm">مسجّل الدخول باسم <strong>{{ user.username }}</strong>.</span>
+    <button type="submit" class="btn btn--ghost btn--sm"><i data-lucide="log-out" class="icon-sm"></i> ليس الآن؟ تسجيل الخروج</button>
+  </form>
+</section>
+{% endblock %}

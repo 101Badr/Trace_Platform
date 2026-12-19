@@ -1,0 +1,27 @@
+{% extends "main/public_base.html" %}
+{% block title %}دعوة للانضمام · مفقود TRACE{% endblock %}
+{% block content %}
+<section class="container-narrow" style="padding:var(--space-7) 0;max-width:560px">
+  <div class="card text-center" style="padding:var(--space-6)">
+    <span class="icon-box mx-auto"><i data-lucide="mail-open"></i></span>
+    {% if expired %}
+      <h1 class="mt-3" style="font-size:var(--text-2xl)">هذه الدعوة غير صالحة</h1>
+      <p class="muted mt-2">انتهت صلاحية الدعوة أو استُخدمت مسبقاً. اطلب من مدير المؤسسة دعوة جديدة.</p>
+      <a class="btn btn--secondary mt-4" href="{% url 'main:landing' %}">الصفحة الرئيسية</a>
+    {% else %}
+      <h1 class="mt-3" style="font-size:var(--text-2xl)">دعوة للانضمام إلى «{{ invitation.organization.name }}»</h1>
+      <p class="muted mt-2">بدور <strong>{{ invitation.get_role_display }}</strong> · صالحة حتى {{ invitation.expires_at|date:"j F Y" }}</p>
+      {% if can_accept %}
+        <form method="post" class="mt-4">{% csrf_token %}<button type="submit" class="btn btn--primary btn--lg">قبول الدعوة</button></form>
+      {% elif wrong_user %}
+        <p class="alert alert--warning mt-4">هذه الدعوة مخصصة لبريد آخر. سجّل الدخول بالحساب الصحيح.</p>
+      {% else %}
+        <div class="cluster mt-4" style="justify-content:center">
+          <a class="btn btn--primary" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">سجّل الدخول للقبول</a>
+          <a class="btn btn--secondary" href="{% url 'accounts:register' %}?next={{ request.path|urlencode }}">إنشاء حساب</a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

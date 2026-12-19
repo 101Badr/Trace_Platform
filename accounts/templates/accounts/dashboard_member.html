@@ -1,0 +1,50 @@
+{% extends "main/base.html" %}
+{% block title %}بلاغاتي{% endblock %}
+{% block content %}
+<section class="welcome">
+  {% include "accounts/includes/welcome_art.html" %}
+  <div style="position:relative;z-index:1">
+    <p class="eyebrow">{{ active_org.name }}</p>
+    <h1 class="mt-1">مرحباً، {{ user.first_name|default:user.username }}</h1>
+    <p>تابع بلاغاتك وسنخبرك فور العثور على تطابق محتمل.</p>
+  </div>
+  <div class="welcome__actions">
+    <a class="btn btn--primary" href="{% url 'reports:create' %}?type=LOST"><i data-lucide="search-x" class="icon-sm"></i> فقدت شيئاً</a>
+  </div>
+</section>
+
+<section class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))" aria-label="ملخص بلاغاتي">
+  <div class="stat stat--accent"><div class="stat__top">بلاغاتي <i data-lucide="files" class="icon-sm"></i></div><p class="stat__value">{{ my_stats.total }}</p></div>
+  <div class="stat"><div class="stat__top">قيد المتابعة <i data-lucide="hourglass" class="icon-sm"></i></div><p class="stat__value">{{ my_stats.open }}</p></div>
+  <div class="stat"><div class="stat__top">تم استرجاعها <i data-lucide="package-check" class="icon-sm"></i></div><p class="stat__value">{{ my_stats.returned }}</p></div>
+</section>
+
+{% if my_matches %}
+<section class="card mt-5" aria-labelledby="mm-title">
+  <div class="card__head"><div><h2 id="mm-title" class="card__title"><i data-lucide="sparkles" class="icon-sm"></i> تطابقات محتملة لبلاغاتك</h2>
+    <p class="card__sub">لحمايتك، لا تظهر صور وتفاصيل العنصر الموجود قبل التحقق من ملكيتك.</p></div></div>
+  <div class="stack">{% for match in my_matches %}{% include "matching/components/match_card.html" with match=match is_team=False %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="mt-5" aria-labelledby="mr-title">
+  <div class="between mb-3"><h2 id="mr-title" class="text-lg">آخر بلاغاتي</h2><a class="link text-sm" href="{% url 'reports:list' %}">كل البلاغات</a></div>
+  {% if my_reports %}
+    <div class="grid-auto">{% for report in my_reports %}{% include "reports/components/report_card.html" %}{% endfor %}</div>
+  {% else %}
+    {% url 'reports:create' as create_url %}
+    {% include "main/components/empty_state.html" with title="لم تسجل أي بلاغ بعد" text="سجّل بلاغ فقدان في أربع خطوات، وسيبحث المحرك عن تطابق تلقائياً." action_url=create_url action_label="سجّل أول بلاغ" action_icon="file-plus-2" %}
+  {% endif %}
+</section>
+
+{% if my_claims %}
+<section class="card mt-5" aria-labelledby="mc-title">
+  <h2 id="mc-title" class="card__title mb-3"><i data-lucide="hand-helping" class="icon-sm"></i> مطالباتي</h2>
+  {% for claim in my_claims %}
+    <a href="{{ claim.get_absolute_url }}" class="between" style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <span class="text-sm">مطالبة على بلاغ <span class="ref">{{ claim.match.lost_report.reference_number }}</span> · {{ claim.submitted_at|date:"j M" }}</span>{% status_badge claim %}
+    </a>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
