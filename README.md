@@ -113,6 +113,24 @@ python manage.py runserver
 
 للنشر: `DJANGO_SETTINGS_MODULE=traceplatform.settings`، وخادم WSGI يشير إلى `traceplatform.wsgi:application` (أو `traceplatform.asgi:application` لـ ASGI)، ثم `python manage.py collectstatic` إلى `STATIC_ROOT` (`staticfiles/`، غير مرفوع إلى Git).
 
+## التخزين السحابي (django-storages + Cloudflare R2)
+
+بدون إعداد، الرفوعات تُحفظ محلياً في `<app>/media/`. عند تعبئة متغيرات `R2_*` في `.env` تنتقل تلقائياً إلى Cloudflare R2 عبر [django-storages](https://django-storages.readthedocs.io/en/latest/) (واجهة S3)، بدون أي تغيير في الـ Views أو الموديلات (`main/storage.py` → `app_storage()`).
+
+| الحاوية | المتغير | الوصول | المحتوى |
+|---|---|---|---|
+| خاصة | `R2_MEDIA_BUCKET` | **مغلقة** (بدون رابط r2.dev) | صور البلاغات، إثباتات الملكية، الشعارات، الصور الشخصية |
+| عامة | `R2_PUBLIC_BUCKET` + `R2_PUBLIC_URL` | رابط r2.dev مفعّل | فيديوهات الصفحة الرئيسية فقط |
+
+- الملفات الخاصة لا تُعرض برابط مباشر أبداً: نفس الـ Views المحمية تقرأها من R2 وتبثها بعد فحص المؤسسة والدور.
+- المفاتيح في `.env` فقط، ولا تُطبع في السجلات.
+- الاختبارات تعمل محلياً دائماً (R2 مطفأ داخل `manage.py test`).
+
+```powershell
+python manage.py upload_to_cloud --media    # يرفع الرفوعات الموجودة محلياً إلى الحاوية الخاصة (آمن للتكرار)
+python manage.py upload_to_cloud --videos   # يرفع الفيديوهات للحاوية العامة ويطبع أسطر *_VIDEO_URL لملف .env
+```
+
 ## الحسابات التجريبية والصلاحيات
 
 ```powershell
@@ -226,12 +244,12 @@ docs/                        الوثائق
     - فيديو تعريفي (36 ث)
     - فيديو «كيف تعمل المنصة» (56 ث)
     - فيديو «رحلة المستخدم» (76 ث): سيناريو توضيحي لشخص فقد غرضاً، من لحظة الفقد حتى الاستلام.
-  - ملفات MP4 لا تُرفع إلى GitHub: تُبنى محلياً بـ `build.sh` أو تُرفع إلى CDN، ثم تُضبط `INTRO_VIDEO_URL` و`EXPLAINER_VIDEO_URL` و`JOURNEY_VIDEO_URL`. بدونها يظهر «Storyboard» بـ HTML.
+  - ملفات MP4 لا تُرفع إلى GitHub: تُرفع إلى Cloudflare R2 بأمر `upload_to_cloud --videos`، ثم تُضبط `INTRO_VIDEO_URL` و`EXPLAINER_VIDEO_URL` و`JOURNEY_VIDEO_URL`. بدونها يظهر «Storyboard» بـ HTML.
   - الـ Hero صورة ثابتة مع طبقة تفاعلية خفيفة («Intelligent Object Scanner» في `main/static/main/js/hero-scanner.js`)؛ البيانات والدرجات فيها **توضيحية** ومكتوب ذلك على البطاقة. لا يوجد فيديو خلفية (`HERO_VIDEO_URL` لم يعد مستخدماً في الـ Hero). انظر [ASSETS_MANIFEST](docs/ASSETS_MANIFEST.md).
 - **الصور**:
   - الصور مجلوبة من Openverse بتراخيص مفتوحة، ومعظمها CC0، وبعضها CC BY أو CC BY-SA ويتطلب الإسناد الموجود في الـ Manifest.
   - صورة مشهد الـ Hero (1774px) قدّمها الفريق مع طلب التصميم، ومصدرها وحق استخدامها يحتاجان تأكيداً قبل النشر العام؛ صورتا السماعات والساعة المقرّبتان تحتاجان دقة أعلى.
-- **CDN**: الآلية جاهزة عبر `ASSET_CDN_URL`، لكن لم يُرفع شيء إلى CDN فعلي بعد.
+- **التخزين السحابي**: الربط مع Cloudflare R2 جاهز ومختبر بدون اتصال، ويحتاج حساب R2 ومفاتيحه في `.env` لتفعيله.
 - **محرك المطابقة**:
   - لا يحلل الصور، بل يقارن البيانات المدخلة فقط.
   - تطبيع النص العربي قاعدي (Rule-based) وليس فهماً دلالياً.

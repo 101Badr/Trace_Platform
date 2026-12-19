@@ -1,7 +1,7 @@
 """Private storage for report images: reports/media/ (see main/storage.py)."""
 
-from main.storage import AppMediaStorage
+from main.storage import app_storage
 
 
 def reports_media():
-    return AppMediaStorage("reports")
+    return app_storage("reports")

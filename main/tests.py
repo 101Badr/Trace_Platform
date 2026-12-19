@@ -155,3 +155,64 @@ class AppBasedStructureTests(TestCase):
 
     def test_media_folder_is_not_served(self):
         self.assertEqual(self.client.get("/media/private/reports/1/1/x.webp").status_code, 404)
+
+
+class CloudStorageTests(TestCase):
+    """django-storages + Cloudflare R2: off by default and in tests; private, signed and per-app when configured."""
+
+    R2 = dict(CLOUD_MEDIA=True, R2_ACCOUNT_ID="acc123", R2_ACCESS_KEY_ID="test-key", R2_SECRET_ACCESS_KEY="test-secret",
+              R2_MEDIA_BUCKET="trace-media", R2_PUBLIC_BUCKET="trace-public", R2_PUBLIC_URL="https://pub-x.r2.dev")
+
+    def test_local_disk_by_default_and_always_in_tests(self):
+        from django.conf import settings
+
+        from main.storage import AppMediaStorage, app_storage
+
+        self.assertFalse(settings.CLOUD_MEDIA)
+        storage = app_storage("reports")
+        self.assertIsInstance(storage, AppMediaStorage)
+        self.assertEqual(storage.location, str(settings.APP_MEDIA_ROOTS["reports"].resolve()))
+
+    def test_private_r2_storage_per_app(self):
+        from django.test import override_settings
+        from storages.backends.s3 import S3Storage
+
+        from main.storage import app_storage
+
+        with override_settings(**self.R2):
+            storage = app_storage("reports")
+            self.assertIsInstance(storage, S3Storage)
+            self.assertEqual(storage.bucket_name, "trace-media")
+            self.assertEqual(storage.location, "reports")
+            self.assertEqual(storage.endpoint_url, "https://acc123.r2.cloudflarestorage.com")
+            self.assertIsNone(storage.default_acl)
+            self.assertFalse(storage.file_overwrite)
+            # Any generated URL is signed and short-lived (built locally, no network call).
+            url = storage.url("1/2/photo.webp")
+            self.assertIn("X-Amz-Signature=", url)
+            self.assertIn("X-Amz-Expires=300", url)
+            self.assertIn("/reports/1/2/photo.webp", url)
+            self.assertEqual(app_storage("matching").location, "matching")
+
+    def test_public_storage_is_only_for_videos_and_unsigned(self):
+        from django.test import override_settings
+
+        from main.storage import public_cloud_storage
+
+        with override_settings(**self.R2):
+            storage = public_cloud_storage()
+            self.assertEqual(storage.bucket_name, "trace-public")
+            self.assertFalse(storage.querystring_auth)
+
+    def test_upload_command_needs_a_target_and_keys(self):
+        from django.core.management import CommandError, call_command
+        from django.test import override_settings
+
+        with self.assertRaises(CommandError):
+            call_command("upload_to_cloud")
+        with override_settings(R2_ACCOUNT_ID="", R2_ACCESS_KEY_ID="", R2_SECRET_ACCESS_KEY=""):
+            with self.assertRaises(CommandError):
+                call_command("upload_to_cloud", "--media")
+        with override_settings(**dict(self.R2, R2_PUBLIC_BUCKET="", R2_PUBLIC_URL="")):
+            with self.assertRaises(CommandError):
+                call_command("upload_to_cloud", "--videos")

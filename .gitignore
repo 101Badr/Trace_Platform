@@ -59,7 +59,6 @@ cover/
 # Django stuff:
 *.log
 local_settings.py
-db.sqlite3
 db.sqlite3-journal
 
 # Flask stuff:
@@ -239,11 +238,14 @@ media/
 *.tmp
 
 # TRACE local-only files (must never be committed)
-*.sqlite3
 /staticfiles/
 /accounts/media/
 /reports/media/
 /matching/media/
+# Landing videos are hosted on Cloudflare R2 (upload_to_cloud --videos)
+main/static/main/videos/*.mp4
+main/static/main/videos/*.webm
+main/static/main/videos/*.mov
 .claude/
 .idea/
 .vscode/
