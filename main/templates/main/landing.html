@@ -1,0 +1,378 @@
+{% extends "main/public_base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="preload" as="image" href="{% asset 'main/images/hero/trace-main-scene.webp' %}"
+      imagesrcset="{% asset 'main/images/hero/trace-main-scene-1100.webp' %} 1100w, {% asset 'main/images/hero/trace-main-scene.webp' %} 1774w"
+      imagesizes="(max-width: 1279px) 165vw, 88vw">
+<link rel="stylesheet" href="{% static 'main/css/hero-scanner.css' %}?v={{ STATIC_V }}">
+{% endblock %}
+
+{% block content %}
+{# ============================== HERO ============================== #}
+{% comment %}«TRACE — Intelligent Object Scanner»: an illustrative walk through the objects in one photo.
+   Item data, hotspots and speed live in main/static/main/js/hero-scanner.js. Previous hero: docs/backups/hero-v1/.{% endcomment %}
+<section class="hero hero--scene" aria-labelledby="hero-title">
+  <div class="hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow"><i data-lucide="sparkles" class="icon-sm"></i> منصة ذكاء المفقودات للمؤسسات</p>
+      <h1 id="hero-title" class="display mt-3">الأشياء تُفقد.<br><span class="headline-accent">لكن أثرها لا يختفي.</span></h1>
+      <p class="lead">منصة ذكية تساعد المؤسسات على إدارة المفقودات وربط البلاغات المتشابهة وإعادة الممتلكات إلى أصحابها بسهولة وأمان.</p>
+      <div class="hero__ctas">
+        <a href="{% url 'accounts:register' %}" class="btn btn--primary btn--lg">ابدأ الآن <i data-lucide="arrow-left"></i></a>
+        <a href="#how" class="btn btn--secondary btn--lg"><i data-lucide="compass"></i> استكشف طريقة العمل</a>
+        {% if LANDING_VIDEOS %}<button type="button" class="btn btn--ghost btn--lg" data-modal-open="explainer-modal"><i data-lucide="circle-play"></i> شاهد الفيديو التعريفي</button>{% endif %}
+      </div>
+      <div class="hero__checks">
+        <span><i data-lucide="check-circle-2" class="icon-sm"></i> مطابقة خوارزمية قابلة للتفسير</span>
+        <span><i data-lucide="check-circle-2" class="icon-sm"></i> عزل كامل لبيانات كل مؤسسة</span>
+        <span><i data-lucide="check-circle-2" class="icon-sm"></i> توثيق التسليم</span>
+      </div>
+    </div>
+
+    <div class="scene" data-scanner data-cycle="5000" data-image-base="{% asset 'main/images/hero/items/' %}"
+         role="region" aria-label="عرض توضيحي: استعراض الأغراض وتحليل بياناتها">
+      <div class="scene__viewport">
+        <div class="scene__stage" data-scanner-stage>
+          <img class="scene__img" src="{% asset 'main/images/hero/trace-main-scene.webp' %}"
+               srcset="{% asset 'main/images/hero/trace-main-scene-1100.webp' %} 1100w, {% asset 'main/images/hero/trace-main-scene.webp' %} 1774w"
+               sizes="(max-width: 1279px) 165vw, 88vw" width="1774" height="887" fetchpriority="high"
+               alt="حقيبة ظهر سوداء ومحفظة جلدية ومفتاح سيارة وهاتف وسماعات لاسلكية وساعة يد على طاولة رخامية في بهو مبنى">
+          <svg class="scene__dim" viewBox="0 0 1774 887" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="scene-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+              <mask id="scene-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1774" height="887">
+                <rect width="1774" height="887" fill="#fff"/>
+                <g filter="url(#scene-soft)"><rect class="scene__hole" data-scanner-hole width="1" height="1" fill="#000"/></g>
+              </mask>
+            </defs>
+            <rect class="scene__shade" width="1774" height="887" mask="url(#scene-mask)"/>
+          </svg>
+          <div class="scene__hotspots" data-scanner-hotspots></div>
+          <span class="scene__corner" data-corner="tl" aria-hidden="true"></span>
+          <span class="scene__corner" data-corner="tr" aria-hidden="true"></span>
+          <span class="scene__corner" data-corner="bl" aria-hidden="true"></span>
+          <span class="scene__corner" data-corner="br" aria-hidden="true"></span>
+          <span class="scene__sweep" data-scanner-sweep aria-hidden="true"></span>
+        </div>
+      </div>
+      <svg class="scene__link" data-scanner-link aria-hidden="true" focusable="false"><path d=""/><circle r="3.5" cx="0" cy="0"/></svg>
+
+      <aside class="inspector" data-scanner-card aria-label="بطاقة تحليل توضيحية">
+        <p class="inspector__eyebrow"><span>تحليل العنصر</span><span class="demo-tag">عرض توضيحي</span></p>
+        <div class="inspector__lens" data-scanner-lens><img data-scanner-image src="{% asset 'main/images/hero/items/car-key.webp' %}" alt="" width="320" height="320"></div>
+        <div class="inspector__head">
+          <p class="inspector__name" data-scanner-name></p>
+          <div class="inspector__score">
+            <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <circle class="inspector__ring-track" cx="32" cy="32" r="26"/>
+              <circle class="inspector__ring-bar" data-scanner-ring cx="32" cy="32" r="26"/>
+            </svg>
+            <div><strong dir="ltr"><span data-scanner-score>0</span>%</strong><small>درجة التشابه</small></div>
+          </div>
+        </div>
+        <dl class="inspector__attrs" data-scanner-attrs></dl>
+        <p class="inspector__note">بيانات افتراضية للعرض. المحرك الحقيقي يطابق بيانات البلاغات، ولا يتعرّف على الأغراض من الصور.</p>
+      </aside>
+
+      <div class="scanner-bar" data-scanner-bar role="group" aria-label="اختر غرضاً لعرض تحليله">
+        <button type="button" class="scanner-bar__toggle" data-scanner-toggle aria-pressed="false" aria-label="إيقاف الاستعراض التلقائي"><i data-lucide="pause"></i></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================== VALUE ============================== #}
+<section class="value-strip" id="features" aria-label="القيمة المقدمة">
+  <div class="container">
+    <div class="value-strip__inner">
+      <div class="value reveal"><span class="icon-box"><i data-lucide="timer-reset"></i></span>
+        <div><h3>استرجاع أسرع</h3><p>ربط تلقائي لبلاغ الفقد ببلاغ العثور بدلاً من البحث اليدوي في الدفاتر.</p></div></div>
+      <div class="value reveal" data-delay="1"><span class="icon-box"><i data-lucide="zap"></i></span>
+        <div><h3>مطابقة ذكية</h3><p>محرك Python يقارن 6 خصائص بأوزان موثقة ويشرح سبب كل درجة.</p></div></div>
+      <div class="value reveal" data-delay="2"><span class="icon-box"><i data-lucide="layers"></i></span>
+        <div><h3>إدارة متكاملة</h3><p>من البلاغ إلى المطالبة والتحقق والتسليم الموثق في منصة واحدة.</p></div></div>
+      <div class="value reveal" data-delay="3"><span class="icon-box"><i data-lucide="shield-check"></i></span>
+        <div><h3>أمان وخصوصية</h3><p>بيانات كل مؤسسة معزولة، والتفاصيل السرية لا يراها إلا المخولون.</p></div></div>
+    </div>
+  </div>
+</section>
+
+{# ============================== HOW ============================== #}
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">ثلاث خطوات</p>
+        <h2 id="how-title" class="section-title mt-2">كيف تعمل منصة مفقود؟</h2>
+        <p class="section-sub">رحلة بسيطة من البلاغ إلى استعادة الممتلكات — والتعقيد كله خلف الكواليس.</p>
+      </div>
+    </div>
+    <div class="how" data-how>
+      <div class="how__steps" role="tablist" aria-label="خطوات العمل">
+        <button type="button" class="how__step is-active reveal" role="tab" aria-selected="true" data-how-step>
+          <span class="how__num">01</span>
+          <span><h3>سجّل البلاغ</h3><p>أخبرنا عن العنصر المفقود أو الموجود خلال دقيقة: الفئة، اللون، المكان، الوقت والصور.</p></span>
+        </button>
+        <button type="button" class="how__step reveal" data-delay="1" role="tab" aria-selected="false" data-how-step>
+          <span class="how__num">02</span>
+          <span><h3>تحليل ومطابقة</h3><p>يبحث المحرك داخل مؤسستك فقط عن البلاغات المقابلة ويحسب درجة تشابه موزونة مع تفسير واضح.</p></span>
+        </button>
+        <button type="button" class="how__step reveal" data-delay="2" role="tab" aria-selected="false" data-how-step>
+          <span class="how__num">03</span>
+          <span><h3>تحقق واسترجع</h3><p>يقدّم المالك مطالبة بمعلومات سرية، يراجعها الموظف، ثم يُوثَّق التسليم في سجل لا يتكرر.</p></span>
+        </button>
+      </div>
+      <div class="how__stage reveal" aria-live="polite">
+        <div class="how__scene is-active" data-how-scene>
+          <img src="{% asset 'main/images/scenes/person-phone-report.webp' %}" alt="شخص يسجل بلاغاً من هاتفه" loading="lazy">
+          <span class="how__chip"><i data-lucide="file-plus-2" class="icon-sm"></i> بلاغ جديد · TR-7K2QHM</span>
+          <p class="how__caption"><strong>بلاغ واضح في خطوات قليلة</strong><span>يعمل من الجوال دون تكبير الشاشة، ويحفظ رقماً مرجعياً للمتابعة.</span></p>
+        </div>
+        <div class="how__scene" data-how-scene>
+          <img src="{% asset 'main/images/scenes/staff-tablet-review.webp' %}" alt="موظف يراجع المطابقات على جهاز لوحي" loading="lazy">
+          <span class="how__chip"><i data-lucide="git-compare-arrows" class="icon-sm"></i> {{ demo.result.level_label }} · {{ demo.result.score|floatformat:0 }}%</span>
+          <p class="how__caption"><strong>ترشيحات مرتبة حسب التشابه</strong><span>الفئة، اللون، الموقع، التاريخ، العلامة التجارية والوصف — كل عامل بوزنه.</span></p>
+        </div>
+        <div class="how__scene" data-how-scene>
+          <img src="{% asset 'main/images/hero/recovery-scene.webp' %}" alt="موظف يسلم حقيبة لصاحبها" loading="lazy">
+          <span class="how__chip"><i data-lucide="package-check" class="icon-sm"></i> تم التسليم وتوثيقه</span>
+          <p class="how__caption"><strong>تسليم موثق مرة واحدة فقط</strong><span>لا تسليم قبل التحقق، ولا تسليم للعنصر نفسه مرتين.</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================== ENGINE ============================== #}
+<section class="section" id="engine" aria-labelledby="engine-title">
+  <div class="container">
+    <div class="section__head section__head--center">
+      <p class="eyebrow"><i data-lucide="cpu" class="icon-sm"></i> محرك المطابقة</p>
+      <h2 id="engine-title" class="section-title">مقارنة حقيقية، وليست أرقاماً عشوائية</h2>
+      <p class="section-sub" style="max-width:62ch">هذا المثال يستخدم بيانات تجريبية، لكن النتيجة أدناه محسوبة فعلياً الآن بمحرك مفقود المكتوب بـ Python: يقارن الفئة واللون والموقع والتاريخ والعلامة التجارية والوصف.</p>
+    </div>
+    <div class="engine">
+      <article class="engine__item reveal">
+        <div class="engine__item-media"><img src="{% asset 'main/images/items/backpack-black-01.webp' %}" alt="حقيبة ظهر سوداء (بلاغ فقدان تجريبي)" loading="lazy"><span class="badge badge--lost">بلاغ فقدان</span></div>
+        <div class="engine__item-body">
+          <h3 class="text-md">{{ demo.lost.title }}</h3>
+          <p class="text-sm muted mt-1">{{ demo.lost.description }}</p>
+          <p class="text-xs muted mt-2"><i data-lucide="map-pin" class="icon-sm d-inline"></i> صالة المغادرة · قبل 5 ساعات</p>
+        </div>
+      </article>
+      <div class="engine__core reveal" data-delay="1">
+        {% include "main/components/score_ring.html" with score=demo.result.score size="lg" caption=demo.result.level_label %}
+        <div class="engine__factors">
+          {% for key, factor in demo.result.breakdown.factors.items %}
+          <div class="factor factor--{{ factor.state }}">
+            <span class="factor__name">{{ factor.label }} <span class="muted">({% widthratio factor.weight 1 100 %}%)</span></span>
+            <span class="factor__val">{{ factor.score|floatformat:0 }}</span>
+            {% include "main/components/meter.html" with value=factor.score label=factor.label %}
+          </div>
+          {% endfor %}
+        </div>
+        <p class="text-xs muted">اكتمال البيانات {{ demo.result.data_completeness|floatformat:0 }}% · الدرجة مؤشر تشابه وليست إثباتاً للملكية.</p>
+      </div>
+      <article class="engine__item reveal" data-delay="2">
+        <div class="engine__item-media"><img src="{% asset 'main/images/items/backpack-black-02.webp' %}" alt="حقيبة ظهر سوداء (بلاغ عثور تجريبي)" loading="lazy"><span class="badge badge--found">بلاغ عثور</span></div>
+        <div class="engine__item-body">
+          <h3 class="text-md">{{ demo.found.title }}</h3>
+          <p class="text-sm muted mt-1">{{ demo.found.description }}</p>
+          <p class="text-xs muted mt-2"><i data-lucide="map-pin" class="icon-sm d-inline"></i> صالة المغادرة · قبل ساعتين</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+{# ============================== SHOWCASE ============================== #}
+<section class="section" aria-labelledby="showcase-title">
+  <div class="container">
+    <div class="showcase reveal">
+      <div class="showcase__head">
+        <p class="eyebrow" style="color:#7FF2D6">لوحة التحكم</p>
+        <h2 id="showcase-title" class="section-title mt-2">كل ما يحتاجه قسم المفقودات في شاشة واحدة</h2>
+        <p>معاينة توضيحية مبنية من نفس مكونات الواجهة الحقيقية — الأرقام الظاهرة هنا للعرض فقط.</p>
+      </div>
+      <div class="device" aria-hidden="true">
+        <div class="device__screen">
+          <div class="mock-side">
+            <div class="brand mb-3">{% include "main/includes/logo_mark.html" %}<span class="brand__text"><span class="brand__ar" style="font-size:1rem">مفقود</span></span></div>
+            <span class="mock-link is-active"><i data-lucide="layout-dashboard"></i> نظرة عامة</span>
+            <span class="mock-link"><i data-lucide="files"></i> البلاغات</span>
+            <span class="mock-link"><i data-lucide="git-compare-arrows"></i> المطابقات</span>
+            <span class="mock-link"><i data-lucide="hand-helping"></i> طلبات الاسترداد</span>
+            <span class="mock-link"><i data-lucide="archive"></i> الموجودات</span>
+            <span class="mock-link"><i data-lucide="chart-no-axes-combined"></i> التحليلات</span>
+          </div>
+          <div class="mock-main">
+            <div class="between"><strong style="font-size:15px;color:var(--text-strong)">مرحباً، سلطان 👋</strong><span class="demo-tag">معاينة توضيحية</span></div>
+            <div class="mock-stats">
+              <div class="mock-stat"><span class="muted">البلاغات المفتوحة</span><b>42</b></div>
+              <div class="mock-stat"><span class="muted">المفقودات</span><b>64</b></div>
+              <div class="mock-stat"><span class="muted">الموجودات</span><b>97</b></div>
+              <div class="mock-stat"><span class="muted">مطابقات محتملة</span><b>18</b></div>
+            </div>
+            <div class="mock-grid">
+              <div class="mock-card"><h5>البلاغات خلال 30 يوماً</h5>
+                <svg viewBox="0 0 300 110" style="width:100%;height:120px" preserveAspectRatio="none">
+                  <path d="M0 90 C30 80 40 60 70 66 S120 40 150 52 S200 20 230 34 S280 18 300 22 L300 110 L0 110Z" fill="var(--accent-soft)"/>
+                  <path d="M0 90 C30 80 40 60 70 66 S120 40 150 52 S200 20 230 34 S280 18 300 22" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+                </svg></div>
+              <div class="mock-card" style="display:grid;place-items:center;gap:6px"><h5 style="justify-self:start">معدل الاسترجاع</h5>
+                {% include "main/components/score_ring.html" with score=78 caption="استرجاع" %}</div>
+            </div>
+            <div class="mock-card"><h5>أحدث المطابقات</h5>
+              <div class="between" style="padding:6px 0;border-bottom:1px solid var(--border)"><span>حقيبة ظهر سوداء ↔ TR-2041</span><span class="badge badge--success">96%</span></div>
+              <div class="between" style="padding:6px 0;border-bottom:1px solid var(--border)"><span>هاتف ذكي ↔ TR-1975</span><span class="badge badge--accent">82%</span></div>
+              <div class="between" style="padding:6px 0"><span>سماعات لاسلكية ↔ TR-1968</span><span class="badge badge--warning">61%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================== SECTORS ============================== #}
+<section class="section" id="sectors" aria-labelledby="sectors-title">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">القطاعات المستفيدة</p>
+        <h2 id="sectors-title" class="section-title mt-2">حل مرن لكل جهة تستقبل الناس يومياً</h2>
+        <p class="section-sub">كل مؤسسة تحصل على مساحة عمل مستقلة بموظفيها ومواقعها وفئاتها.</p>
+      </div>
+    </div>
+    <div class="sectors">
+      {% for sector in sectors %}
+      <article class="sector reveal" data-delay="{{ forloop.counter0|divisibleby:2|yesno:'0,1' }}" tabindex="0">
+        <img src="{% asset sector.image %}" alt="" loading="lazy">
+        <div class="sector__body">
+          <h3 class="sector__title"><i data-lucide="{{ sector.icon }}"></i> {{ sector.name }}</h3>
+          <p class="sector__text">{{ sector.text }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ============================== STORY ============================== #}
+<section class="section" aria-labelledby="story-title">
+  <div class="container">
+    <div class="story reveal">
+      <div class="story__media"><img src="{% asset 'main/images/hero/recovery-scene.webp' %}" alt="موظف في قسم المفقودات يسلم حقيبة لصاحبها" loading="lazy"></div>
+      <div class="story__body">
+        <p class="eyebrow">رحلة الاسترجاع</p>
+        <h2 id="story-title" class="story__quote mt-3">لأن كل شيء مفقود، <span>يعني شيئاً لشخص ما.</span></h2>
+        <p class="lead mt-4">حقيبة فيها أوراق تخرّج، مفاتيح بيت، أو ساعة هدية من والد. مفقود يحوّل لحظة القلق إلى رحلة واضحة: بلاغ، تطابق، تحقق، ثم ابتسامة عند الاستلام.</p>
+        <ul class="story__steps" role="list">
+          <li><span class="icon-box icon-box--sm"><i data-lucide="bell-ring" class="icon-sm"></i></span> إشعار فوري عند اكتشاف تطابق محتمل</li>
+          <li><span class="icon-box icon-box--sm"><i data-lucide="fingerprint" class="icon-sm"></i></span> تحقق من الملكية بمعلومات لا يعرفها إلا المالك</li>
+          <li><span class="icon-box icon-box--sm"><i data-lucide="handshake" class="icon-sm"></i></span> تسليم موثق باسم الموظف والمستلم والوقت</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================== SECURITY ============================== #}
+<section class="section" aria-labelledby="security-title">
+  <div class="container">
+    <div class="section__head section__head--center">
+      <p class="eyebrow"><i data-lucide="lock-keyhole" class="icon-sm"></i> الأمان والخصوصية</p>
+      <h2 id="security-title" class="section-title">مبني على مبدأ: لا يرى أحد إلا ما يخصه</h2>
+    </div>
+    <div class="security">
+      <div class="security__item reveal"><span class="icon-box"><i data-lucide="building-2"></i></span><h3>استقلال بيانات المؤسسات</h3><p>كل استعلام يُحصر بالمؤسسة النشطة في الخادم قبل البحث عن أي سجل.</p></div>
+      <div class="security__item reveal" data-delay="1"><span class="icon-box"><i data-lucide="user-cog"></i></span><h3>صلاحيات الموظفين</h3><p>أدوار ومجموعات وأذونات Django يُتحقق منها داخل كل View وليس بإخفاء الأزرار فقط.</p></div>
+      <div class="security__item reveal" data-delay="2"><span class="icon-box"><i data-lucide="eye-off"></i></span><h3>حماية المعلومات الخاصة</h3><p>الصور والتفاصيل السرية تُخدم عبر روابط محمية بالعضوية، ولا تدخل في السجلات.</p></div>
+      <div class="security__item reveal" data-delay="3"><span class="icon-box"><i data-lucide="scan-face"></i></span><h3>التحقق من الملكية</h3><p>درجة التطابق وحدها لا تكفي؛ الاعتماد يتطلب قائمة تحقق كاملة من مراجع مخول.</p></div>
+      <div class="security__item reveal"><span class="icon-box"><i data-lucide="file-check-2"></i></span><h3>توثيق التسليم</h3><p>كل تسليم يُسجل مرة واحدة داخل معاملة ذرية مع سجل نشاط كامل.</p></div>
+    </div>
+  </div>
+</section>
+
+{# ============================== FAQ ============================== #}
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="container faq">
+    <div>
+      <p class="eyebrow">الأسئلة الشائعة</p>
+      <h2 id="faq-title" class="section-title mt-2">أسئلة تهمّك قبل البدء</h2>
+      <p class="section-sub">لم تجد إجابتك؟ أنشئ حساباً وجرّب المنصة ببيانات مؤسستك.</p>
+    </div>
+    <div class="accordion">
+      {% for question, answer in faqs %}
+      <details class="accordion__item"{% if forloop.first %} open{% endif %}>
+        <summary>{{ question }} <i data-lucide="chevron-down"></i></summary>
+        <div class="accordion__body">{{ answer }}</div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ============================== CTA ============================== #}
+<section class="section" aria-labelledby="cta-title">
+  <div class="container">
+    <div class="cta reveal">
+      <div style="position:relative">
+        <span class="brand" style="color:#fff">{% include "main/includes/logo_mark.html" %}<span class="brand__text"><span class="brand__ar">مفقود</span><span class="brand__en" style="color:#7FF2D6">TRACE</span></span></span>
+        <h2 id="cta-title" class="mt-4">ابدأ رحلة استرجاع أكثر ذكاءً.</h2>
+        <p>أنشئ حساب مؤسستك في دقائق: المواقع والفئات الأساسية جاهزة، وموظفوك ينضمون بدعوة آمنة.</p>
+        <div class="cluster mt-4">
+          <a href="{% url 'accounts:register' %}" class="btn btn--light btn--lg">سجّل مؤسستك <i data-lucide="arrow-left"></i></a>
+          <a href="{% url 'accounts:login' %}" class="btn btn--lg" style="color:#fff;border-color:rgba(255,255,255,.35)">لدي حساب</a>
+        </div>
+      </div>
+      <div class="phone float" aria-hidden="true">
+        <span class="phone__notch"></span>
+        <div class="phone__screen">
+          <div class="between"><strong style="color:var(--text-strong)">بلاغاتي</strong><span class="demo-tag">توضيحي</span></div>
+          <div class="card" style="padding:10px;border-radius:14px">
+            <div class="between"><span class="badge badge--lost">مفقود</span><span class="ref muted">TR-7K2QHM</span></div>
+            <strong style="display:block;margin-top:6px;color:var(--text-strong)">حقيبة ظهر سوداء</strong>
+            <span class="muted">صالة المغادرة · اليوم</span>
+          </div>
+          <div class="card" style="padding:10px;border-radius:14px;display:flex;gap:10px;align-items:center">
+            {% include "main/components/score_ring.html" with score=demo.result.score size="sm" %}
+            <div><strong style="color:var(--text-strong)">تطابق محتمل</strong><br><span class="muted">قدّم مطالبة الملكية</span></div>
+          </div>
+          <span class="btn btn--primary btn--sm btn--block">متابعة البلاغ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/hero-scanner.js' %}?v={{ STATIC_V }}" defer></script>
+{% endblock %}
+
+{% block modals %}
+<div class="modal" id="explainer-modal" role="dialog" aria-modal="true" aria-labelledby="explainer-title" aria-hidden="true">
+  <div class="modal__dialog" style="width:min(100%,920px);padding:var(--space-4)">
+    <div class="between mb-3">
+      <h2 id="explainer-title" class="text-lg">{% if LANDING_VIDEOS|length > 1 %}تعرّف على مفقود{% else %}كيف تعمل منصة مفقود؟{% endif %}</h2>
+      <button type="button" class="btn btn--ghost btn--icon" data-modal-close aria-label="إغلاق"><i data-lucide="x"></i></button>
+    </div>
+    {% if LANDING_VIDEOS %}
+      {% if LANDING_VIDEOS|length > 1 %}
+      <div class="segmented mb-3" role="group" aria-label="اختر الفيديو" data-video-tabs="#explainer-videos">
+        {% for film in LANDING_VIDEOS %}<button type="button" data-video="{{ film.key }}"{% if forloop.first %} class="is-active"{% endif %} aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ film.label }}</button>{% endfor %}
+      </div>
+      {% endif %}
+      <div id="explainer-videos">
+        {% for film in LANDING_VIDEOS %}
+        <div class="video" data-video-panel="{{ film.key }}"{% if not forloop.first %} hidden{% endif %}><video controls preload="none" playsinline poster="{% asset film.poster %}"><source src="{{ film.url }}" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو.</video></div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "main/_storyboard.html" %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

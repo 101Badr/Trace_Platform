@@ -1,0 +1,112 @@
+{% extends "main/public_base.html" %}
+{% block title %}نظام التصميم · مفقود | TRACE{% endblock %}
+{% block content %}
+<section class="section"><div class="container">
+  <div class="section__head">
+    <span class="badge badge--outline">UI Showcase</span>
+    <h1 class="mt-3">نظام التصميم</h1>
+    <p class="muted">كل المكونات المستخدمة في المنصة في صفحة واحدة. بدّل الوضع الليلي من شريط التنقل لرؤية الثيمين. البيانات هنا توضيحية للعرض فقط.</p>
+  </div>
+
+  <div class="showcase-block">
+    <h2 class="text-lg mb-3">الألوان</h2>
+    <div class="grid-auto" style="--min:140px">
+      <div class="card"><div style="height:56px;border-radius:12px;background:var(--primary)"></div><p class="text-sm mt-2">--primary</p></div>
+      <div class="card"><div style="height:56px;border-radius:12px;background:var(--primary-deep)"></div><p class="text-sm mt-2">--primary-deep</p></div>
+      <div class="card"><div style="height:56px;border-radius:12px;background:var(--accent)"></div><p class="text-sm mt-2">--accent</p></div>
+      <div class="card"><div style="height:56px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)"></div><p class="text-sm mt-2">--surface-2</p></div>
+      <div class="card"><div style="height:56px;border-radius:12px;background:var(--success)"></div><p class="text-sm mt-2">--success</p></div>
+      <div class="card"><div style="height:56px;border-radius:12px;background:var(--warning)"></div><p class="text-sm mt-2">--warning</p></div>
+      <div class="card"><div style="height:56px;border-radius:12px;background:var(--danger)"></div><p class="text-sm mt-2">--danger</p></div>
+      <div class="card"><div style="height:56px;border-radius:12px;background:var(--info)"></div><p class="text-sm mt-2">--info</p></div>
+    </div>
+  </div>
+
+  <div class="showcase-block">
+    <h2 class="text-lg mb-3">الخطوط</h2>
+    <div class="card stack">
+      <p style="font-size:var(--text-3xl);font-weight:700;color:var(--text-strong)">الأشياء تُفقد. لكن أثرها لا يختفي.</p>
+      <p style="font-size:var(--text-lg)">IBM Plex Sans Arabic للنصوص العربية · <span class="num">Inter 0123456789</span> للأرقام والإنجليزية</p>
+      <p class="muted text-sm">نص ثانوي بحجم صغير للمعلومات المساعدة.</p>
+    </div>
+  </div>
+
+  <div class="showcase-block">
+    <h2 class="text-lg mb-3">الأزرار</h2>
+    <div class="cluster">
+      <button class="btn btn--primary" type="button"><i data-lucide="plus" class="icon-sm"></i> أساسي</button>
+      <button class="btn btn--secondary" type="button">ثانوي</button>
+      <button class="btn btn--soft" type="button">ناعم</button>
+      <button class="btn btn--ghost" type="button">شفاف</button>
+      <button class="btn btn--danger" type="button">خطر</button>
+      <button class="btn btn--danger-soft" type="button">خطر ناعم</button>
+      <button class="btn btn--primary btn--sm" type="button">صغير</button>
+      <button class="btn btn--primary btn--lg" type="button">كبير</button>
+      <button class="btn btn--primary" type="button" disabled>معطل</button>
+      <button class="btn btn--secondary btn--icon" type="button" aria-label="إعدادات"><i data-lucide="settings"></i></button>
+    </div>
+  </div>
+
+  <div class="showcase-block">
+    <h2 class="text-lg mb-3">الشارات والحالات</h2>
+    <div class="cluster">
+      <span class="badge badge--lost">مفقود</span><span class="badge badge--found">موجود</span>
+      {% for value, label in demo_statuses %}<span class="badge badge--{{ value|status_tone }}"><span class="badge__dot"></span>{{ label }}</span>{% endfor %}
+      <span class="badge badge--demo">بيانات تجريبية</span><span class="badge badge--outline">إطار</span>
+    </div>
+  </div>
+
+  <div class="showcase-block">
+    <h2 class="text-lg mb-3">درجات التشابه والمؤشرات</h2>
+    <div class="cluster" style="gap:var(--space-6);align-items:center">
+      {% for s in demo_scores %}{% include "main/components/score_ring.html" with score=s %}{% endfor %}
+      {% include "main/components/score_ring.html" with score=91 size="lg" %}
+      <div class="stack" style="min-width:240px;flex:1">
+        <div class="factor factor--match"><span class="factor__name">الفئة</span><span class="factor__val">100</span>{% include "main/components/meter.html" with value=100 %}</div>
+        <div class="factor factor--partial"><span class="factor__name">الموقع</span><span class="factor__val">70</span>{% include "main/components/meter.html" with value=70 %}</div>
+        <div class="factor factor--missing"><span class="factor__name">العلامة التجارية</span><span class="factor__val">50</span>{% include "main/components/meter.html" with value=50 %}</div>
+        <div class="factor factor--conflict"><span class="factor__name">اللون</span><span class="factor__val">10</span>{% include "main/components/meter.html" with value=10 %}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="showcase-block">
+    <h2 class="text-lg mb-3">التنبيهات</h2>
+    <div class="stack">
+      <div class="alert alert--success"><i data-lucide="check-circle-2"></i><p>تم حفظ البلاغ بنجاح.</p></div>
+      <div class="alert alert--info"><i data-lucide="info"></i><p>سيعيد المحرك البحث تلقائياً عند إضافة بلاغ جديد.</p></div>
+      <div class="alert alert--warning"><i data-lucide="alert-triangle"></i><p>هذا العنصر في المخزن منذ أكثر من 30 يوماً.</p></div>
+      <div class="alert alert--danger"><i data-lucide="x-circle"></i><p>لا يمكن تسليم العنصر قبل اعتماد التحقق.</p></div>
+    </div>
+  </div>
+
+  <div class="showcase-block">
+    <h2 class="text-lg mb-3">الحقول</h2>
+    <div class="card grid-2" style="gap:var(--space-4)">
+      <div class="field"><label class="field__label" for="demo-1">اسم العنصر<span class="req">*</span></label><input id="demo-1" class="input" placeholder="حقيبة ظهر سوداء"><p class="field__help">اكتب اسماً واضحاً.</p></div>
+      <div class="field has-error"><label class="field__label" for="demo-2">التاريخ</label><input id="demo-2" class="input" type="date"><p class="field__error"><i data-lucide="alert-circle" class="icon-sm"></i>لا يمكن أن يكون التاريخ في المستقبل.</p></div>
+      <div class="field"><label class="field__label" for="demo-3">الفئة</label><select id="demo-3" class="select"><option>حقائب</option><option>هواتف</option></select></div>
+      <div class="field"><span class="field__label">اللون</span><div class="chips"><label class="chip"><input type="radio" name="demo-c" checked><span class="swatch" style="background:#111"></span>أسود</label><label class="chip"><input type="radio" name="demo-c"><span class="swatch" style="background:#1d4ed8"></span>أزرق</label></div></div>
+      <label class="check"><input type="checkbox" checked> <span>تحققت من هوية المستلم</span></label>
+      <div class="secret"><p class="secret__head"><i data-lucide="lock-keyhole" class="icon-sm"></i> تفاصيل سرية</p><p class="text-sm">صندوق التفاصيل التي لا تظهر للعامة.</p></div>
+    </div>
+  </div>
+
+  <div class="showcase-block">
+    <h2 class="text-lg mb-3">الإحصاءات والحالة الفارغة</h2>
+    <div class="stats">
+      <div class="stat"><div class="stat__top"><span class="icon-box icon-box--sm"><i data-lucide="files"></i></span>بطاقة إحصائية</div><p class="stat__value num">128</p><p class="stat__hint">رقم توضيحي للعرض</p></div>
+      <div class="stat stat--accent"><div class="stat__top"><span class="icon-box icon-box--sm icon-box--solid"><i data-lucide="sparkles"></i></span>بطاقة مميزة</div><p class="stat__value num">42</p><p class="stat__hint">رقم توضيحي للعرض</p></div>
+    </div>
+    <div class="card mt-4">{% include "main/components/empty_state.html" with title="حالة فارغة" text="تظهر عندما لا توجد بيانات بعد." %}</div>
+  </div>
+
+  <div class="showcase-block">
+    <h2 class="text-lg mb-3">نافذة التأكيد والإشعار</h2>
+    <div class="cluster">
+      <form data-confirm="هذا مثال على نافذة التأكيد. لن يُنفذ أي إجراء." data-confirm-label="فهمت" onsubmit="return false"><button class="btn btn--secondary" type="submit">فتح نافذة التأكيد</button></form>
+      <button class="btn btn--secondary" type="button" onclick="window.TraceToast && TraceToast('إشعار توضيحي', 'success')">عرض إشعار</button>
+    </div>
+  </div>
+</div></section>
+{% endblock %}

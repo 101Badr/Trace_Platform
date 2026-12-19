@@ -1,0 +1,43 @@
+{# Explainer "video" built from scenes — used until a real explainer video is hosted on the CDN (see ASSETS_MANIFEST.md). #}
+<div class="story-board" data-storyboard aria-roledescription="عرض شرائح" aria-label="شرح رحلة المستخدم في 6 مشاهد">
+  <div class="story-board__stage">
+    <figure class="story-board__slide" data-slide>
+      <img src="{% asset 'main/images/hero/airport-luggage.webp' %}" alt="مطار حديث وحقيبة متروكة" loading="lazy">
+      <figcaption><span>المشهد 1</span><strong>مسافر يكتشف فقدان حقيبته</strong><p>القلق يبدأ… ولا يعرف أين يسأل.</p></figcaption>
+    </figure>
+    <figure class="story-board__slide" data-slide>
+      <img src="{% asset 'main/images/scenes/person-phone-report.webp' %}" alt="شخص يسجل بلاغاً بهاتفه" loading="lazy">
+      <figcaption><span>المشهد 2</span><strong>يسجّل بلاغ فقدان على منصة مفقود</strong><p>خمس خطوات بسيطة ويحصل على رقم مرجعي.</p></figcaption>
+    </figure>
+    <figure class="story-board__slide" data-slide>
+      <img src="{% asset 'main/images/scenes/staff-registering.webp' %}" alt="موظف يسجل عنصراً عثر عليه" loading="lazy">
+      <figcaption><span>المشهد 3</span><strong>موظف يسجّل بلاغ العثور على حقيبة</strong><p>مع الصور ومكان التخزين.</p></figcaption>
+    </figure>
+    <figure class="story-board__slide story-board__slide--engine" data-slide>
+      <div class="story-board__engine">
+        <div class="story-board__card"><span class="badge badge--lost">مفقود</span><strong>حقيبة ظهر سوداء</strong></div>
+        <svg viewBox="0 0 120 20" aria-hidden="true" class="story-board__link"><path class="flow-line" d="M2 10 H118" stroke="var(--accent)" stroke-width="2" fill="none"/></svg>
+        {% include "main/components/score_ring.html" with score=demo.result.score %}
+        <svg viewBox="0 0 120 20" aria-hidden="true" class="story-board__link"><path class="flow-line" d="M2 10 H118" stroke="var(--accent)" stroke-width="2" fill="none"/></svg>
+        <div class="story-board__card"><span class="badge badge--found">موجود</span><strong>شنطة ظهر سوداء</strong></div>
+      </div>
+      <figcaption><span>المشهد 4</span><strong>النظام يقارن البيانات ويعرض تطابقاً محتملاً</strong><p>الدرجة محسوبة بمحرك مفقود على بيانات تجريبية.</p></figcaption>
+    </figure>
+    <figure class="story-board__slide" data-slide>
+      <img src="{% asset 'main/images/scenes/staff-tablet-review.webp' %}" alt="موظف يتحقق من الملكية" loading="lazy">
+      <figcaption><span>المشهد 5</span><strong>الموظف يتحقق من الملكية</strong><p>يقارن المعلومات السرية التي لا يعرفها إلا المالك.</p></figcaption>
+    </figure>
+    <figure class="story-board__slide" data-slide>
+      <img src="{% asset 'main/images/hero/recovery-scene.webp' %}" alt="تسليم الحقيبة لصاحبها" loading="lazy">
+      <figcaption><span>المشهد 6</span><strong>تسليم الحقيبة لصاحبها — موثّق</strong><p>مفقود | TRACE · Find what matters.</p></figcaption>
+    </figure>
+  </div>
+  <div class="story-board__controls">
+    <button type="button" class="btn btn--ghost btn--icon btn--sm" data-story-prev aria-label="المشهد السابق"><i data-lucide="chevron-right"></i></button>
+    <button type="button" class="btn btn--soft btn--icon btn--sm" data-story-play aria-label="تشغيل"><i data-lucide="play"></i></button>
+    <button type="button" class="btn btn--ghost btn--icon btn--sm" data-story-next aria-label="المشهد التالي"><i data-lucide="chevron-left"></i></button>
+    <div class="meter" style="flex:1"><div class="meter__bar" data-story-progress style="width:0;transition:none"></div></div>
+    <span class="num text-sm muted" data-story-count>1 / 6</span>
+  </div>
+  <p class="text-xs muted mt-2">عرض شرائح تعريفي بديل للفيديو. يمكن تفعيل فيديو حقيقي عبر <span class="mono">EXPLAINER_VIDEO_URL</span>.</p>
+</div>
