@@ -1,0 +1,51 @@
+{% extends "main/base.html" %}
+{% block title %}المواقع{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>المواقع والمخطط</h1><p>مواقع المؤسسة المستخدمة في البلاغات. الإحداثيات تُستخدم لحساب المسافة في محرك المطابقة.</p></div>
+  {% if can_manage %}<a class="btn btn--primary" href="{% url 'reports:location_create' %}"><i data-lucide="map-pin-plus" class="icon-sm"></i> موقع جديد</a>{% endif %}
+</div>
+
+{% if map_locations %}
+<section class="card mb-5" aria-labelledby="map-title">
+  <div class="card__head"><div><h2 id="map-title" class="card__title">مخطط داخلي توضيحي</h2><p class="card__sub">مخطط تخطيطي مبسط من إحداثيات المخطط (٠–١٠٠)، وليس خريطة جغرافية.</p></div></div>
+  <div class="site-map">
+    <svg viewBox="0 0 100 56" role="img" aria-label="مخطط المواقع">
+      <rect x="3" y="4" width="94" height="48" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width=".4"/>
+      <path d="M3 24 H97 M40 4 V52 M70 24 V52" stroke="var(--border)" stroke-width=".5" fill="none"/>
+      {% for loc in map_locations %}
+      <g class="site-map__pin{% if loc.is_storage %} is-storage{% endif %}">
+        <circle cx="{{ loc.map_x }}" cy="{% widthratio loc.map_y 100 56 %}" r="2.2"/>
+        <text x="{{ loc.map_x }}" y="{% widthratio loc.map_y 100 56 %}" dy="-3.2" text-anchor="middle">{{ loc.name }}</text>
+      </g>
+      {% endfor %}
+    </svg>
+  </div>
+</section>
+{% endif %}
+
+{% if locations %}
+<div class="table-wrap">
+  <table class="table table--stack">
+    <caption class="sr-only">المواقع</caption>
+    <thead><tr><th scope="col">الموقع</th><th scope="col">المبنى / الطابق</th><th scope="col">الإحداثيات</th><th scope="col">البلاغات</th><th scope="col">الحالة</th>{% if can_manage %}<th scope="col"><span class="sr-only">إجراءات</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for loc in locations %}
+      <tr>
+        <td class="cell-main"><span class="cell-item"><span class="thumb icon-box"><i data-lucide="{% if loc.is_storage %}warehouse{% else %}map-pin{% endif %}" class="icon-sm"></i></span><span><strong>{{ loc.name }}</strong>{% if loc.is_storage %}<span class="text-xs muted d-block">موقع تخزين</span>{% endif %}</span></span></td>
+        <td data-label="المبنى / الطابق">{{ loc.building|default:"—" }}{% if loc.floor %} · {{ loc.floor }}{% endif %}</td>
+        <td data-label="الإحداثيات">{% if loc.has_coordinates %}<span class="num text-xs" dir="ltr">{{ loc.latitude|floatformat:4 }}, {{ loc.longitude|floatformat:4 }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td data-label="البلاغات" class="num">{{ loc.report_count }}</td>
+        <td data-label="الحالة">{% if loc.is_active %}<span class="badge badge--success">نشط</span>{% else %}<span class="badge badge--muted">معطل</span>{% endif %}</td>
+        {% if can_manage %}<td data-label="إجراءات"><div class="cluster" style="gap:6px">
+          <a class="btn btn--ghost btn--sm" href="{% url 'reports:location_update' loc.pk %}"><i data-lucide="pencil" class="icon-sm"></i> تعديل</a>
+          <a class="btn btn--ghost btn--sm" href="{% url 'reports:location_delete' loc.pk %}"><i data-lucide="trash-2" class="icon-sm"></i> حذف</a></div></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">{% url 'reports:location_create' as add_url %}{% include "main/components/empty_state.html" with title="لا توجد مواقع" text="أضف مواقع المؤسسة لتحسين دقة المطابقة." action_url=add_url action_label="إضافة موقع" action_icon="map-pin-plus" %}</div>
+{% endif %}
+{% endblock %}

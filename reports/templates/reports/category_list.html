@@ -1,0 +1,31 @@
+{% extends "main/base.html" %}
+{% block title %}الفئات{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>فئات العناصر</h1><p>الفئات المتاحة عند إنشاء البلاغات. نوع الفئة يحدد توافقها في محرك المطابقة.</p></div>
+  {% if can_manage %}<a class="btn btn--primary" href="{% url 'reports:category_create' %}"><i data-lucide="plus" class="icon-sm"></i> فئة جديدة</a>{% endif %}
+</div>
+{% if categories %}
+<div class="table-wrap">
+  <table class="table table--stack">
+    <caption class="sr-only">الفئات</caption>
+    <thead><tr><th scope="col">الفئة</th><th scope="col">النوع في المحرك</th><th scope="col">البلاغات</th><th scope="col">الحالة</th>{% if can_manage %}<th scope="col"><span class="sr-only">إجراءات</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for category in categories %}
+      <tr>
+        <td class="cell-main"><span class="cell-item"><span class="thumb icon-box"><i data-lucide="{{ category.icon }}" class="icon-sm"></i></span><strong>{{ category.name }}</strong></span></td>
+        <td data-label="النوع في المحرك">{{ category.get_kind_display }}</td>
+        <td data-label="البلاغات" class="num">{{ category.report_count }}</td>
+        <td data-label="الحالة">{% if category.is_active %}<span class="badge badge--success">نشطة</span>{% else %}<span class="badge badge--muted">معطلة</span>{% endif %}</td>
+        {% if can_manage %}<td data-label="إجراءات"><div class="cluster" style="gap:6px">
+          <a class="btn btn--ghost btn--sm" href="{% url 'reports:category_update' category.pk %}"><i data-lucide="pencil" class="icon-sm"></i> تعديل</a>
+          <a class="btn btn--ghost btn--sm" href="{% url 'reports:category_delete' category.pk %}"><i data-lucide="trash-2" class="icon-sm"></i> حذف</a></div></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">{% url 'reports:category_create' as add_url %}{% include "main/components/empty_state.html" with title="لا توجد فئات" text="أضف فئات ليتمكن المستخدمون من تصنيف البلاغات." action_url=add_url action_label="إضافة فئة" action_icon="plus" %}</div>
+{% endif %}
+{% endblock %}
