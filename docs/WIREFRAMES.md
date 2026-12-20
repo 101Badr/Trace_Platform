@@ -40,7 +40,8 @@ flowchart TD
 | التسليم | `/matching/claims/<id>/handover/` | المدير، الموظف، المراجع |
 | الإشعارات | `/matching/notifications/` | الكل |
 | التحليلات، سجل النشاط | `/matching/analytics/` `/matching/activity/` | الفريق |
-| الموظفون، الإعدادات | `/organization/members/` `/organization/settings/` | المدير |
+| الموظفون | `/organization/members/` | المدير (إدارة)، المراجع (عرض فقط) |
+| الإعدادات | `/organization/settings/` | المدير |
 
 ---
 

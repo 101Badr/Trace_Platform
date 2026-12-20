@@ -2,7 +2,7 @@
 role flags and the permission-driven navigation. (Site-wide values: main/context_processors.py.)"""
 
 from .permissions import has_org_perm
-from .roles import ADMIN_ROLES, FOUND_REPORT_ROLES, REVIEW_ROLES, TEAM_ROLES
+from .roles import ADMIN_ROLES, FOUND_REPORT_ROLES, MEMBER_DIRECTORY_ROLES, REVIEW_ROLES, TEAM_ROLES
 
 
 def platform(request):
@@ -30,7 +30,7 @@ def platform(request):
                     "inventory": has_org_perm(request, "reports.view_inventory", TEAM_ROLES),
                     "locations": has_org_perm(request, "reports.view_location", TEAM_ROLES),
                     "analytics": has_org_perm(request, "matching.view_analytics", TEAM_ROLES),
-                    "members": has_org_perm(request, "accounts.view_membership", TEAM_ROLES),
+                    "members": has_org_perm(request, "accounts.view_membership", MEMBER_DIRECTORY_ROLES),
                     "settings": has_org_perm(request, "accounts.change_organization", ADMIN_ROLES),
                     "claims": has_org_perm(request, "matching.view_claim"),
                     "matches": has_org_perm(request, "matching.view_match"),

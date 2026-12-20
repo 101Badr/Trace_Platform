@@ -39,7 +39,7 @@ from .forms import (
 )
 from .models import Invitation, Membership, Organization, UserProfile
 from .permissions import has_org_perm, org_permission_required, organization_required
-from .roles import ADMIN_ROLES, TEAM_ROLES
+from .roles import ADMIN_ROLES, MEMBER_DIRECTORY_ROLES, TEAM_ROLES
 
 User = get_user_model()
 
@@ -294,7 +294,7 @@ def organization_logo(request, pk):
 # ---------------------------------------------------------------------------
 # Members & invitations
 # ---------------------------------------------------------------------------
-@org_permission_required("accounts.view_membership", TEAM_ROLES)
+@org_permission_required("accounts.view_membership", MEMBER_DIRECTORY_ROLES)
 def member_list(request):
     members = (Membership.objects.filter(organization=request.organization)
                .select_related("user", "user__profile").order_by("-is_active", "role", "user__username"))
