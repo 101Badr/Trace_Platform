@@ -30,6 +30,8 @@ HANDOVER_ROLES = frozenset({Role.ADMIN, Role.STAFF, Role.REVIEWER})
 ADMIN_ROLES = frozenset({Role.ADMIN})
 # Only the organization's team registers FOUND items; members report what they LOST.
 FOUND_REPORT_ROLES = frozenset({Role.ADMIN, Role.STAFF})
+# Who may see the staff & members directory (staff are deliberately excluded).
+MEMBER_DIRECTORY_ROLES = frozenset({Role.ADMIN, Role.REVIEWER})
 
 _REPORTS_BASE = [
     "reports.view_report",
@@ -69,7 +71,7 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
         "matching.view_handover", "matching.add_handover",
         "matching.view_activitylog",
         "matching.view_analytics",
-        "accounts.view_organization", "accounts.view_membership",
+        "accounts.view_organization",
     ],
     Role.REVIEWER: [
         "reports.view_report",

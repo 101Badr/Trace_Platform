@@ -133,6 +133,36 @@ class AdminAreaPermissionTests(TestCase):
         membership.refresh_from_db()
         self.assertEqual(membership.role, Membership.Role.STAFF)
 
+    def test_staff_cannot_see_the_member_directory(self):
+        staff = make_user(org=self.org, role=Membership.Role.STAFF)
+        self.assertFalse(Group.objects.get(name=ROLE_GROUP_NAMES[Membership.Role.STAFF])
+                         .permissions.filter(codename="view_membership").exists())
+        self.client.force_login(staff)
+        self.assertEqual(self.client.get(reverse("accounts:members")).status_code, 403)
+        dashboard = self.client.get(reverse("accounts:dashboard"))
+        self.assertFalse(dashboard.context["nav"]["members"])
+        self.assertNotContains(dashboard, reverse("accounts:members"))
+
+    def test_staff_with_the_permission_alone_still_cannot_see_the_directory(self):
+        from django.contrib.auth.models import Permission
+
+        staff = make_user(org=self.org, role=Membership.Role.STAFF)
+        staff.user_permissions.add(Permission.objects.get(content_type__app_label="accounts", codename="view_membership"))
+        self.client.force_login(staff)
+        self.assertEqual(self.client.get(reverse("accounts:members")).status_code, 403)
+
+    def test_reviewer_sees_the_directory_read_only(self):
+        reviewer = make_user(org=self.org, role=Membership.Role.REVIEWER)
+        self.client.force_login(reviewer)
+        response = self.client.get(reverse("accounts:members"))
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["can_manage"])
+        self.assertNotContains(response, "invite-modal")
+        self.assertTrue(self.client.get(reverse("accounts:dashboard")).context["nav"]["members"])
+        membership = Membership.objects.get(user=self.member)
+        self.assertEqual(self.client.post(reverse("accounts:member_update", args=[membership.pk]),
+                                          {"role": "ADMIN"}).status_code, 403)
+
     def test_admin_cannot_manage_other_org_members(self):
         other = make_org()
         outsider = make_user(org=other)
