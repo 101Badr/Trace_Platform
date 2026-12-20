@@ -32,4 +32,6 @@
 .verdict--conflict { color: var(--danger-text); }
 .verdict--missing { color: var(--muted); }
 .side-panel { display: grid; gap: var(--space-4); position: sticky; top: calc(var(--topbar-h) + var(--space-4)); }
+/* Sticky only when it is the last card of its sidebar; otherwise the cards below it scroll over it. */
+.side-panel:not(:last-child) { position: static; }
 .compare-switch { display: none; }
