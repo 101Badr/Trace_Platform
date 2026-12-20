@@ -58,15 +58,9 @@
 
 | المستند | الرابط |
 |---|---|
-| **User Stories** | [docs/USER_STORIES.md](docs/USER_STORIES.md) |
-| **UML / مخطط قاعدة البيانات** | [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) (Mermaid ERD + State Diagram) |
-| **Wireframes** | [docs/WIREFRAMES.md](docs/WIREFRAMES.md) + [docs/mockups/](docs/mockups/) |
-| مواصفات المشروع وخطة التنفيذ | [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md) |
-| قواعد العمل | [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md) |
-| نظام التصميم | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) |
-| مصادر الصور والوسائط وتراخيصها | [docs/ASSETS_MANIFEST.md](docs/ASSETS_MANIFEST.md) |
-| مطابقة متطلبات الأكاديمية | [docs/ACADEMY_CHECKLIST.md](docs/ACADEMY_CHECKLIST.md) |
-| سيناريو العرض | [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) |
+| **الميزات وقصص المستخدمين** (Features & User Stories) | [docs/FEATURES_AND_USER_STORIES.md](docs/FEATURES_AND_USER_STORIES.md) |
+| **مخطط الوايرفريم** (Wireframes) | [docs/WIREFRAMES.md](docs/WIREFRAMES.md) |
+| **مخطط UML** (الموديلز والعلاقات والحقول) | [docs/UML.md](docs/UML.md) |
 
 ---
 
@@ -150,7 +144,6 @@ python manage.py createsuperuser    # مدير المنصة → /admin/
 | `demo_member2` | عضو |
 
 - كلمة المرور هي قيمة `DEMO_PASSWORD` في ملف `.env`.
-- سيناريو العرض الكامل في [DEMO_GUIDE](docs/DEMO_GUIDE.md).
 
 **تعيين الصلاحيات**:
 
